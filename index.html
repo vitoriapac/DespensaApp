@@ -432,7 +432,7 @@ try{photos=JSON.parse(localStorage.getItem(PK)||'{}')}catch(e){}
 const IN_CLAUDE=!!(window.claude&&window.claude.use);
 const FIREBASE_CONFIG={apiKey:"AIzaSyAebrQH72hWhLDScUsXlDc3VHTDVm-C8Tc",authDomain:"despensa-889a3.firebaseapp.com",databaseURL:"https://despensa-889a3-default-rtdb.firebaseio.com",projectId:"despensa-889a3",storageBucket:"despensa-889a3.firebasestorage.app",messagingSenderId:"123675675680",appId:"1:123675675680:web:1a490dad31c7d727f48045"}; /* no site: cole aqui o objeto firebaseConfig, ou configure pela tela Relatórios */
 const BK='despensa-base',VK='despensa-versions',FK='despensa-fbcfg';
-let adapter=null,writing=false,again=false,wTimer=null,syncState='local',syncMsg='',base=null,fbUser=null,fbAuth=null;
+let fbErr='',adapter=null,writing=false,again=false,wTimer=null,syncState='local',syncMsg='',base=null,fbUser=null,fbAuth=null;
 try{base=JSON.parse(localStorage.getItem(BK)||'null')}catch(e){}
 const saveBase=()=>{try{localStorage.setItem(BK,JSON.stringify(base))}catch(e){}};
 const savePhotos=()=>{try{localStorage.setItem(PK,JSON.stringify(photos))}catch(e){}};
@@ -485,9 +485,17 @@ function parseCfg(txt){const m=String(txt).match(/\{[\s\S]*\}/);if(!m)return nul
 async function fbLoad(){const v='10.12.2',u=n=>'https://www.gstatic.com/firebasejs/'+v+'/firebase-'+n+'-compat.js';if(!window.firebase)await loadScript(u('app'));if(!firebase.auth)await loadScript(u('auth'));if(!firebase.firestore)await loadScript(u('firestore'))}
 let fbStarted=false,fbUnsub=[];
 async function connectFirebase(){const cfg=fbCfg();if(!cfg){setSync('local');return}setSync('wait');
-  try{await fbLoad();if(!firebase.apps.length)firebase.initializeApp(cfg);fbAuth=firebase.auth();try{await fbAuth.getRedirectResult()}catch(e){}
+  try{await fbLoad();if(!firebase.apps.length)firebase.initializeApp(cfg);fbAuth=firebase.auth();try{await fbAuth.getRedirectResult()}catch(e){fbErr=e&&e.code||'redirect'}
     fbAuth.onAuthStateChanged(u=>{fbUser=u;fbUnsub.forEach(f=>f());fbUnsub=[];adapter=null;if(u)fbStart(u);else setSync('local','Entre com o Google para sincronizar');if(ui.view==='relatorios'){keep();render()}})}
-  catch(e){setSync('err','Firebase indisponível')}}
+  catch(e){fbErr='sdk-nao-carregou';setSync('err','Firebase indisponível')}}
+function fbMsg(c){return({'auth/popup-blocked':'O navegador bloqueou a janela do Google. Permita pop-ups para este site e toque de novo em Entrar.',
+  'auth/unauthorized-domain':'Domínio não autorizado: no Firebase, adicione vitoriapac.github.io em Authentication → Configurações → Domínios autorizados.',
+  'auth/operation-not-allowed':'O login com Google está desativado: no Firebase, ative o Google em Authentication → Método de login.',
+  'auth/network-request-failed':'Sem conexão com o Google. Verifique a internet e tente de novo.',
+  'auth/operation-not-supported-in-this-environment':'Abra o site direto no Safari ou no Chrome (não pelo navegador interno de outro app) e tente de novo.',
+  'auth/web-storage-unsupported':'O navegador está bloqueando o armazenamento. Desative a navegação privada e tente de novo.',
+  'auth/internal-error':'O Google recusou o login. Confira se o provedor Google está ativo no Firebase.',
+  'sdk-nao-carregou':'Não foi possível carregar o Firebase. Recarregue a página.'})[c]||('Não foi possível entrar ('+c+').')}
 function fbStart(u){const fs=firebase.firestore();if(!fbStarted){fbStarted=true;try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}}
   const root=fs.collection('users').doc(u.uid),sref=root.collection('app').doc('state'),pcol=root.collection('photos');
   adapter={get:async()=>{const d=await sref.get({source:'server'}).catch(()=>sref.get());if(!d.exists)return null;const x=d.data();return{state:JSON.parse(x.json),updated:x.updated}},set:(j,up)=>sref.set({json:j,updated:up}),photo:(rid,src)=>src?pcol.doc(rid).set({src}):pcol.doc(rid).delete()};
@@ -951,8 +959,11 @@ window.A={
  restoreVersion(i){let a=[];try{a=JSON.parse(localStorage.getItem(VK)||'[]')}catch(e){}const v=a[i];if(!v)return;ask('Restaurar esta versão?',esc(v.label)+' · '+new Date(v.at).toLocaleString('pt-BR'),'Restaurar',()=>{keepVersion('Antes de restaurar versão');snap();s=fix(JSON.parse(v.json));commit('Versão restaurada',true)})},
  fbSaveCfg(){const c=parseCfg(val('fbC'));if(!c||!c.apiKey||!c.projectId)return toast('Não reconheci a configuração. Cole o objeto firebaseConfig inteiro.');try{localStorage.setItem(FK,JSON.stringify(c))}catch(e){}toast('Configuração salva');connectFirebase();keep();render()},
  fbForget(){try{localStorage.removeItem(FK)}catch(e){}if(fbAuth)fbAuth.signOut().catch(()=>{});setSync('local');keep();render()},
- async fbLogin(){if(!window.firebase||!fbAuth){await connectFirebase()}if(!fbAuth)return toast('Firebase indisponível');const pv=new firebase.auth.GoogleAuthProvider();
-  try{await fbAuth.signInWithPopup(pv)}catch(e){if(e&&['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/cancelled-popup-request'].includes(e.code))fbAuth.signInWithRedirect(pv);else if(e&&e.code!=='auth/popup-closed-by-user')toast(e.code==='auth/unauthorized-domain'?'Domínio não autorizado no Firebase. Veja o README.':'Não foi possível entrar: '+(e.code||'erro'))}},
+ async fbLogin(){fbErr='';toast('Abrindo o Google…');
+  try{if(!fbAuth)await connectFirebase();if(!fbAuth||!window.firebase||!firebase.auth)throw{code:'sdk-nao-carregou'};
+   const pv=new firebase.auth.GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});await fbAuth.signInWithPopup(pv);fbErr=''}
+  catch(e){const c=(e&&e.code)||String((e&&e.message)||e);if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'){toast('Login cancelado');return}fbErr=c;toast(fbMsg(c))}
+  keep();render()},
  fbLogout(){if(fbAuth)fbAuth.signOut();toast('Você saiu. Os dados continuam neste aparelho.')},
  syncNow(){if(!adapter)return toast('Sincronização desligada');flush();toast('Sincronizando…')},
  pasteForm(){open(`<h2>Colar backup</h2><p class="muted">Cole o conteúdo de um backup do Despensa (também aceita o formato da versão anterior).</p><textarea id="pb" style="min-height:220px"></textarea><div class="acts" style="margin-top:12px"><button class="btn" onclick="A.importPaste()">Importar</button></div>`)},
@@ -1010,7 +1021,9 @@ function syncCard(){const head=`<div class="card stack"><h2>Sincronização</h2>
   if(IN_CLAUDE)return head+`<p class="small muted">Os dados ficam numa área privada da sua conta Claude. Abra o app pelo mesmo link no celular e no computador; alterações feitas nos dois são mescladas item a item.</p><div class="acts"><button class="btn sm alt" onclick="A.syncNow()">Sincronizar agora</button></div></div>`;
   if(!fbCfg())return head+`<p class="small muted">Para usar login Google e sincronizar entre aparelhos, cole a configuração do seu projeto Firebase (passo a passo no README).</p><textarea id="fbC" placeholder="const firebaseConfig = { apiKey: ..., authDomain: ..., projectId: ... }" style="min-height:130px"></textarea><div class="acts"><button class="btn" onclick="A.fbSaveCfg()">Salvar configuração</button></div></div>`;
   if(fbUser)return head+`<p class="small">Conectado como <b>${esc(fbUser.email||fbUser.displayName||'')}</b>. Os dados ficam no seu Firestore, visíveis só para a sua conta, e alterações de aparelhos diferentes são mescladas item a item.</p><div class="acts"><button class="btn sm alt" onclick="A.syncNow()">Sincronizar agora</button><button class="btn sm ghost" onclick="A.fbLogout()">Sair da conta Google</button></div></div>`;
-  return head+`<p class="small muted">Entre com o Google para sincronizar celular e computador. Sem entrar, os dados ficam só neste navegador.</p><div class="acts"><button class="btn" onclick="A.fbLogin()">Entrar com o Google</button><button class="btn ghost sm" onclick="A.fbForget()">Trocar configuração</button></div></div>`}
+  const cf=fbCfg()||{};return head+`<p class="small muted">Entre com o Google para sincronizar celular e computador. Sem entrar, os dados ficam só neste navegador.</p><div class="acts"><button class="btn" onclick="A.fbLogin()">Entrar com o Google</button></div>
+   ${fbErr?`<div class="alert warn">${ic('alert')}<div>${esc(fbMsg(fbErr))}</div></div>`:''}
+   <p class="note">Diagnóstico: projeto ${esc(cf.projectId||'?')} · Firebase ${window.firebase&&window.firebase.auth?'carregado':'não carregado'} · ${esc(location.host)}${fbErr?' · erro '+esc(fbErr):''}</p></div>`}
 function versionsHtml(){let a=[];try{a=JSON.parse(localStorage.getItem(VK)||'[]')}catch(e){}if(!a.length)return'';return`<details><summary>Versões neste aparelho (${a.length})</summary><div class="list">${a.map((v,i)=>`<div class="li"><div class="t"><b>${esc(v.label)}</b><span class="small muted">${esc(new Date(v.at).toLocaleString('pt-BR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</span></div><button class="btn sm ghost" onclick="A.restoreVersion(${i})">Restaurar</button></div>`).join('')}</div></details>`}
 function setPhoto(id,file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const m=520,sc=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
   const src=c.toDataURL('image/jpeg',.74);photos[id]=src;savePhotos();photoRemote(id,src);URL.revokeObjectURL(img.src);res()};img.onerror=rej;img.src=URL.createObjectURL(file)})}
