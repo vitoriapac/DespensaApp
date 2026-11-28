@@ -20,16 +20,24 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - run: npm install
       - run: npm run typecheck
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npm test
-      - uses: actions/upload-pages-artifact@v3
+      - run: npm run test:unit
+      - run: npm run test:e2e
+      - name: Guarda capturas e logs se algum teste falhar
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: falhas-dos-testes
+          path: test-results/
+          if-no-files-found: ignore
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
 

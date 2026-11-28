@@ -2,15 +2,16 @@
 import { ui } from '../app/router';
 import { ic } from '../core/icons';
 
-import { add, esc, money, norm, today } from '../core/utils';
+import { add, esc, money, norm, plural, today } from '../core/utils';
 import { IN_CLAUDE } from '../data/config';
-import { fbCfg, fbErr, fbMsg, fbUser } from '../data/firebase';
+import { fbCfg, fbErr, fbMsg, fbUser, storageOk } from '../data/firebase';
 import { s } from '../data/store';
 import { VK, syncMsg, syncState } from '../data/sync';
 import { catOf, isLeg } from '../domain/ingredients';
 import { recipeCost } from '../domain/pantry';
 import { R, dayType, mealsOn, rname } from '../domain/stock';
 import { PROT } from '../ui/art';
+import { nutrition } from '../domain/nutrition';
 
 export function vReports(){const days=ui.rp==='all'?1e5:+ui.rp;const from=Date.now()-days*864e5;const fk=add(today(),-days);
   const mv=s.moves.filter(m=>m.ts>=from);const prod=mv.filter(m=>m.type==='produce').reduce((a,m)=>a+m.qty,0);const disc=mv.filter(m=>m.type==='discard').reduce((a,m)=>a-m.qty,0);
@@ -31,7 +32,7 @@ export function vReports(){const days=ui.rp==='all'?1e5:+ui.rp;const from=Date.n
   <div class="grid2" style="margin-top:16px"><div class="stack">
    <div class="card"><h2 style="margin-bottom:10px">Mais consumidas</h2>${top.map(([n,c])=>`<div style="margin:10px 0"><div class="row between small"><span>${esc(n)}</span><b>${c}</b></div><div class="bar"><i style="width:${c/mx*100}%"></i></div></div>`).join('')||'<p class="muted">Ainda sem consumo registrado.</p>'}</div>
    <div class="card"><h2 style="margin-bottom:10px">Variedade de proteínas</h2>${pt.map(([n,c])=>`<div style="margin:10px 0"><div class="row between small"><span>${esc(n)}</span><b>${c}</b></div><div class="bar"><i style="width:${c/pmx*100}%;background:${(PROT[n]||PROT.Bovina)[0]}"></i></div></div>`).join('')||'<p class="muted">Sem dados no período.</p>'}
-    <p class="small" style="margin-top:10px">${veg.size} legumes e verduras diferentes · leguminosas em ${leg} de ${eaten.length} refeições · peixe ${fish}×</p></div></div>
+    ${nutriAvg(eaten)}<p class="small" style="margin-top:10px">${veg.size} legumes e verduras diferentes · leguminosas em ${leg} de ${eaten.length} refeições · peixe ${fish}×</p></div></div>
   <div class="stack"><div class="card stack"><h2>Sugestões de variedade</h2>${tips.map(x=>`<div class="alert">${ic('spark')}<div>${x}</div></div>`).join('')||'<div class="alert ok">'+ic('check')+'<div>Boa variedade no período.</div></div>'}<p class="note">Indicadores estimados a partir das receitas cadastradas. São informativos e não substituem orientação de nutricionista.</p></div>
    ${syncCard()}
    <div class="card stack"><h2>Backup e dados</h2><p class="small muted">Exporte um backup de vez em quando. “Importar mesclando” junta o arquivo com os dados daqui sem apagar nada.</p>
@@ -42,8 +43,14 @@ export function vReports(){const days=ui.rp==='all'?1e5:+ui.rp;const from=Date.n
 export function syncCard(){const head=`<div class="card stack"><h2>Sincronização</h2><p class="small"><span class="sync ${syncState==='ok'?'ok':syncState==='err'?'err':''}" style="color:var(--ink)">${esc(syncMsg||{ok:'Sincronizado',local:'Salvo só neste aparelho',wait:'Conectando…',err:'Sem conexão'}[syncState])}</span></p>`;
   if(IN_CLAUDE)return head+`<p class="small muted">Os dados ficam numa área privada da sua conta Claude. Abra o app pelo mesmo link no celular e no computador; alterações feitas nos dois são mescladas item a item.</p><div class="acts"><button class="btn sm alt" onclick="A.syncNow()">Sincronizar agora</button></div></div>`;
   if(!fbCfg())return head+`<p class="small muted">Para usar login Google e sincronizar entre aparelhos, cole a configuração do seu projeto Firebase (passo a passo no README).</p><textarea id="fbC" placeholder="const firebaseConfig = { apiKey: ..., authDomain: ..., projectId: ... }" style="min-height:130px"></textarea><div class="acts"><button class="btn" onclick="A.fbSaveCfg()">Salvar configuração</button></div></div>`;
-  if(fbUser)return head+`<p class="small">Conectado como <b>${esc(fbUser.email||fbUser.displayName||'')}</b>. Os dados ficam no seu Firestore, visíveis só para a sua conta, e alterações de aparelhos diferentes são mescladas item a item.</p><div class="acts"><button class="btn sm alt" onclick="A.syncNow()">Sincronizar agora</button><button class="btn sm ghost" onclick="A.fbLogout()">Sair da conta Google</button></div></div>`;
+  const ph=storageOk===true?'<p class="small muted">Fotos guardadas no Firebase Storage.</p>':storageOk===false?'<p class="small muted">Fotos guardadas no banco de dados: o Firebase Storage não está disponível neste projeto (exige o plano Blaze, veja o README).</p>':'';
+  if(fbUser)return head+ph+`<p class="small">Conectado como <b>${esc(fbUser.email||fbUser.displayName||'')}</b>. Os dados ficam no seu Firestore, visíveis só para a sua conta, e alterações de aparelhos diferentes são mescladas item a item.</p><div class="acts"><button class="btn sm alt" onclick="A.syncNow()">Sincronizar agora</button><button class="btn sm ghost" onclick="A.fbLogout()">Sair da conta Google</button></div></div>`;
   const cf=fbCfg()||{};return head+`<p class="small muted">Entre com o Google para sincronizar celular e computador. Sem entrar, os dados ficam só neste navegador.</p><div class="acts"><button class="btn" onclick="A.fbLogin()">Entrar com o Google</button></div>
    ${fbErr?`<div class="alert warn">${ic('alert')}<div>${esc(fbMsg(fbErr))}</div></div>`:''}
    <p class="note">Diagnóstico: projeto ${esc(cf.projectId||'?')} · Firebase ${window.firebase&&window.firebase.auth?'carregado':'não carregado'} · ${esc(location.host)}${fbErr?' · erro '+esc(fbErr):''}</p></div>`}
 export function versionsHtml(){let a=[];try{a=JSON.parse(localStorage.getItem(VK)||'[]')}catch(e){}if(!a.length)return'';return`<details><summary>Versões neste aparelho (${a.length})</summary><div class="list">${a.map((v,i)=>`<div class="li"><div class="t"><b>${esc(v.label)}</b><span class="small muted">${esc(new Date(v.at).toLocaleString('pt-BR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</span></div><button class="btn sm ghost" onclick="A.restoreVersion(${i})">Restaurar</button></div>`).join('')}</div></details>`}
+
+/** Média estimada de proteína e fibra por refeição consumida no período. */
+export function nutriAvg(eaten){const xs=eaten.map(m=>R(m.rid)).filter(Boolean).map(r=>nutrition(r)).filter(x=>x.reliable);if(!xs.length)return'';
+  const avg=k=>xs.reduce((a,x)=>a+x[k],0)/xs.length;
+  return`<div class="nutri" style="margin-top:12px"><div><b>${Math.round(avg('kcal'))}</b><span>kcal</span></div><div><b>${Math.round(avg('prot'))} g</b><span>proteína</span></div><div><b>${avg('fib').toFixed(1).replace('.',',')} g</b><span>fibra</span></div></div><p class="note">Média estimada por refeição (tabela TACO), em ${plural(xs.length,'refeição','refeições')} com dados suficientes.</p>`}

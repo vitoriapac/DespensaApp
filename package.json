@@ -8,7 +8,9 @@
     "dev": "node build.mjs --serve",
     "build": "node build.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "node tests/run.mjs",
+    "test": "node tests/unit.mjs && node tests/run.mjs",
+    "test:unit": "node tests/unit.mjs",
+    "test:e2e": "node tests/run.mjs",
     "check": "npm run typecheck && npm run build && npm test"
   },
   "devDependencies": {

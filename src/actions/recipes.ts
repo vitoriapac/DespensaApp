@@ -13,6 +13,8 @@ import { R, phys } from '../domain/stock';
 import { GAL, art, galSrc } from '../ui/art';
 import { setPhoto } from '../ui/photos';
 import { close, open, val } from '../ui/sheet';
+import { parseRecipeText } from '../domain/importer';
+import { nutrition } from '../domain/nutrition';
 
 export const recipesActions={
  recipe(id){const r=R(id);if(!r)return;const n=ui.portions[id]||r.yield;const f=n/r.yield;
@@ -24,6 +26,7 @@ export const recipesActions={
   <div>${r.ingredients.map(i=>`<div class="ing"><span class="q">${i.q==null?'':esc(fmtQ(i.q*f,i.u))}</span><span>${esc(i.n)}</span></div>`).join('')}</div>
   <h3 style="margin:18px 0 8px">Modo de preparo</h3><ol class="steps">${r.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
   ${[['Acompanhamentos',r.sides],['Congelamento',r.freeze],['Reaquecimento',r.reheat],['Observações',r.notes]].filter(x=>x[1]).map(([t,v])=>`<h3 style="margin:16px 0 4px">${t}</h3><p>${esc(v)}</p>`).join('')}
+  ${nutriHtml(r)}
   <p class="small muted" style="margin-top:12px">Validade no congelador: ${r.bestDays||60} dias${(()=>{const e=estCost(r);return e.n?` · custo pelas últimas compras: ${money(e.tot)} por receita (${e.n} de ${e.of} ingredientes com preço)`:''})()}</p>
   <div class="acts" style="margin-top:18px"><button class="btn" onclick="A.toProd('${id}',${n})">${ic('chef')} Produzir ${n}</button><button class="btn alt" onclick="A.recipeForm('${id}')">${ic('edit')} Editar</button><button class="btn ghost" onclick="A.fav('${id}',1)">${ic('heart')} ${r.fav?'Desfavoritar':'Favoritar'}</button><button class="btn ghost" onclick="A.archive('${id}')">${r.archived?'Desarquivar':'Arquivar'}</button></div>`)},
  portion(id,d){const r=R(id);ui.portions[id]=Math.max(1,(ui.portions[id]||r.yield)+d);A.recipe(id)},
@@ -31,7 +34,13 @@ export const recipesActions={
  fav(id,inSheet){const r=R(id);r.fav=!r.fav;keep();commit(r.fav?'Adicionada às favoritas':'Removida das favoritas');if(inSheet)A.recipe(id)},
  archive(id){const r=R(id);snap();r.archived=!r.archived;close();commit(r.archived?'Receita arquivada · histórico preservado':'Receita restaurada',true)},
  toProd(id,n){s.prod.targets[id]=(s.prod.targets[id]||0)+n;close();ui.ck='plano';commit(`${n} porções no plano de produção`);location.hash='cozinhar'},
- recipeForm(id){const r:any=R(id)||{name:'',protein:'Frango',category:'',desc:'',yield:4,time:'',difficulty:'Fácil',cost:'',bestDays:60,ingredients:[],steps:[],sides:'',freeze:'',reheat:'',notes:''};
+ importForm(){open(`<h2>Importar receita</h2><p class="muted">Cole a receita de um site, do WhatsApp ou das suas anotações. O app separa nome, rendimento, ingredientes e modo de preparo, e você revisa antes de salvar.</p>
+  <textarea id="imT" style="min-height:240px;margin-top:12px" placeholder="Frango ao curry&#10;Rende 4 porções&#10;&#10;Ingredientes&#10;- 800 g de peito de frango&#10;- 1 xícara (chá) de arroz&#10;- sal a gosto&#10;&#10;Modo de preparo&#10;1. Doure o frango...&#10;2. ..."></textarea>
+  <div class="acts" style="margin-top:12px"><button class="btn" onclick="A.importRead()">${ic('spark')} Ler receita</button></div>`)},
+ importRead(){const x=parseRecipeText(val('imT'));if(!x.ingredients.length&&!x.steps.length)return toast('Não encontrei ingredientes nem passos nesse texto');
+  ui.prefill={name:x.name,protein:x.protein,category:'',desc:'',yield:x.yield,time:x.time||'',difficulty:'Fácil',cost:'',bestDays:60,ingredients:x.ingredients,steps:x.steps,sides:'',freeze:'',reheat:'',notes:'Importada',photo:''};
+  A.recipeForm('');toast(`${plural(x.ingredients.length,'ingrediente','ingredientes')} e ${plural(x.steps.length,'passo','passos')} encontrados. Revise e salve.`)},
+ recipeForm(id){const pre=!id&&ui.prefill?ui.prefill:null;ui.prefill=null;const r:any=R(id)||pre||{name:'',protein:'Frango',category:'',desc:'',yield:4,time:'',difficulty:'Fácil',cost:'',bestDays:60,ingredients:[],steps:[],sides:'',freeze:'',reheat:'',notes:''};
   open(`<h2>${id?'Editar receita':'Nova receita'}</h2><label class="f" for="rN">Nome</label><input id="rN" value="${esc(r.name)}" required>
   <div class="fields"><div><label class="f" for="rP">Proteína</label><select id="rP">${['Bovina','Frango','Peixe','Suína','Ovos','Vegetariana','Outra'].map(p=>`<option ${p===r.protein?'selected':''}>${p}</option>`).join('')}</select></div><div><label class="f" for="rC">Categoria</label><input id="rC" value="${esc(r.category)}" placeholder="Ex.: Massas"></div><div><label class="f" for="rD">Dificuldade</label><select id="rD">${['Fácil','Média','Difícil'].map(p=>`<option ${p===r.difficulty?'selected':''}>${p}</option>`).join('')}</select></div></div>
   <div class="fields"><div><label class="f" for="rY">Rendimento</label><input id="rY" type="number" min="1" value="${r.yield}"></div><div><label class="f" for="rT">Tempo (min)</label><input id="rT" type="number" min="0" value="${r.time||''}"></div><div><label class="f" for="rCo">Custo manual (R$)</label><input id="rCo" type="number" step="0.01" min="0" value="${r.cost||''}"></div><div><label class="f" for="rB">Validade congelada (dias)</label><input id="rB" type="number" min="1" value="${r.bestDays||60}"></div></div>
@@ -65,3 +74,8 @@ export const recipesActions={
   <details style="margin-top:8px"><summary>Ingredientes</summary>${c.ingredients.map(i=>`<div class="ing"><span class="q">${i.q==null?'':esc(fmtQ(i.q,i.u))}</span><span>${esc(i.n)}</span></div>`).join('')}</details>`)},
  buildGo(){const c=buildCombo(val('bP'),val('bC'),val('bV'));if(!c)return;snap();const r:any={id:'r'+uid(),fav:false,rating:0,archived:false,...c};s.recipes.push(r);commit('Receita criada',true);A.recipe(r.id)},
 };
+
+/** Bloco de nutrição estimada para o detalhe da receita. */
+export function nutriHtml(r){const x=nutrition(r);if(!x.n)return'';
+  return`<div class="nutri"><div><b>${x.kcal}</b><span>kcal</span></div><div><b>${x.prot} g</b><span>proteína</span></div><div><b>${String(x.fib).replace('.',',')} g</b><span>fibra</span></div></div>
+  <p class="note">Por porção, estimado pela tabela TACO com ${x.n} de ${x.of} ingredientes${x.reliable?'':' (estimativa parcial: há ingredientes sem dado ou sem quantidade)'}. Valores informativos, não substituem orientação profissional.</p>`}

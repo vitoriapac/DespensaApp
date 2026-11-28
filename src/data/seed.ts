@@ -34,7 +34,7 @@ steps:'Refogue cebola, alho, gengibre e curry.\nDoure o frango, junte o leite de
 sides:'Couve-flor assada e ervilhas',freeze:'Congela muito bem; o molho protege o frango.',reheat:'Micro-ondas por 3 a 4 min, mexendo na metade.'}];
 export function mkRecipe(o,i){return{id:'r'+(i+1),photo:defPhoto(o.name),name:o.name,protein:o.protein,category:o.category||'',desc:o.desc||'',yield:4,time:o.time||0,difficulty:o.difficulty||'Fácil',cost:o.cost||0,bestDays:o.bestDays||60,
   ingredients:o.ing.split('\n').map(parseIng).filter(Boolean),steps:o.steps.split('\n').filter(Boolean),sides:o.sides||'',freeze:o.freeze||'',reheat:o.reheat||'',notes:'',fav:i===2||i===5,rating:0,archived:false}}
-export function blank(){return{v:2,updated:0,sample:false,recipes:SEED.map(mkRecipe),lots:[],meals:[],days:{},moves:[],shopping:{items:[],created:''},shopHist:[],pantry:[],prices:{},
+export function blank(){return{v:2,updated:0,sample:false,recipes:SEED.map(mkRecipe),lots:[],meals:[],days:{},moves:[],shopping:{items:[],created:''},shopHist:[],pantry:[],prices:{},prodHist:[],
   prod:{start:today(),end:add(today(),27),safety:2,targets:{},check:{}},schedule:null}}
 export function seedSample(st){st.sample=true;const t=today();
   // 5x2 for this and next month
@@ -52,7 +52,7 @@ export function seedSample(st){st.sample=true;const t=today();
   const pr=(n,q,u,p)=>{st.prices[nkey(n)]=[{d:add(t,-10),p,q,u}]};
   [['frango',1000,'g',22.9],['contrafilé',1000,'g',54.9],['arroz',1000,'g',6.5],['brócolis',500,'g',7.5],['merluza',1000,'g',39.9],['batata',1000,'g',6.9],['creme de leite',200,'g',3.8],['champignon',100,'g',6.5],['couve-flor',600,'g',8.9],['ervilhas',300,'g',6.9],['leite de coco',200,'ml',5.9],['vagem',500,'g',7.9],['batata-doce',1000,'g',7.5],['cenoura',1000,'g',5.5],['bifes',1000,'g',44.9],['macarrão',500,'g',5.9],['molho de tomate',340,'g',4.5],['muçarela',500,'g',24.9],['abobrinha',1000,'g',6.9],['filé-mignon suíno',1000,'g',32.9],['lentilha',500,'g',8.9]].forEach(a=>pr(...(a as [string,number,string,number])));
   st.prod.targets={r2:4,r4:4,r5:4};return st}
-export function fix(v){const b=blank();v=Object.assign(b,v||{});v.prod=Object.assign(b.prod,v.prod||{});v.shopping=v.shopping||{items:[]};v.pantry=v.pantry||[];v.prices=v.prices||{};
+export function fix(v){const b=blank();v=Object.assign(b,v||{});v.prod=Object.assign(b.prod,v.prod||{});v.shopping=v.shopping||{items:[]};v.pantry=v.pantry||[];v.prices=v.prices||{};if(!Array.isArray(v.prodHist))v.prodHist=histFromMoves(v.moves||[]);
   v.recipes.forEach(r=>{if(r.photo===undefined)r.photo=defPhoto(r.name||'');if(typeof r.ingredients==='string')r.ingredients=r.ingredients.split('\n').map(parseIng).filter(Boolean);if(typeof r.steps==='string')r.steps=r.steps.split('\n').filter(Boolean);r.steps=r.steps||[];r.yield=+r.yield||4;r.bestDays=+r.bestDays||60});return v}
 export function fromOld(o:any){const st=blank();st.updated=Date.now();
   st.recipes=o.recipes.map(r=>({...mkRecipe({name:r.name,protein:r.protein,ing:r.ingredients||'',steps:r.method||''},0),id:String(r.id),yield:+r.yield||4,fav:false}));
@@ -61,3 +61,8 @@ export function fromOld(o:any){const st=blank();st.updated=Date.now();
   Object.entries((o.days||{}) as Record<string,any>).forEach(([k,d])=>{if(d.work)st.days[k]={type:'work'};if(d.id)st.meals.push({id:uid(),date:k,rid:String(d.id),rname:rn(d.id),status:d.done?'done':'planned'})});
   st.shopping.items=(o.shopping||[]).map(x=>({id:uid(),name:x.text,q:null,u:'',cat:'Outros',done:!!x.done,have:false,price:0,src:'manual'}));
   Object.entries(o.targets||{}).forEach(([k,v])=>st.prod.targets[String(k)]=+v||0);return st}
+
+/** Reconstrói o histórico de produções a partir das movimentações (para dados de versões anteriores). */
+export function histFromMoves(moves){const by:Record<string,any>={};moves.filter(m=>m.type==='produce').forEach(m=>{const d=new Date(m.ts);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const h=by[k]=by[k]||{id:'h'+k,date:k,items:[]};const it=h.items.find(x=>x.rid===m.rid);if(it)it.q+=m.qty;else h.items.push({rid:m.rid,rname:m.rname,q:m.qty})});
+  return Object.values(by).sort((a,b)=>a.date.localeCompare(b.date)).slice(-20)}

@@ -92,3 +92,7 @@ details summary{cursor:pointer;font-weight:700;padding:6px 0}
 @media(min-width:900px){.timers:not([hidden])~.toast{bottom:24px;left:24px;right:auto;margin:0}}
 @media(min-width:900px){.timers{left:auto;right:24px;bottom:24px;width:340px}}
 .note{font-size:13px;color:var(--muted)}
+.nutri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 6px}
+.nutri>div{background:var(--surface2);border-radius:12px;padding:10px;text-align:center}
+.nutri b{display:block;font:650 20px/1.1 Fraunces,Georgia,serif;color:var(--moss);font-variant-numeric:tabular-nums}
+.nutri span{font-size:12px;color:var(--muted)}

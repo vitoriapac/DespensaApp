@@ -1,10 +1,21 @@
 # Despensa
 
+[![Build, testes e publicação](https://github.com/vitoriapac/DespensaApp/actions/workflows/deploy.yml/badge.svg)](https://github.com/vitoriapac/DespensaApp/actions/workflows/deploy.yml)
+
 Comida de verdade, rotina mais leve.
 
 App pessoal para organizar marmitas congeladas: receitas, congelador por lotes, agenda de trabalho, plano de produção, lista de compras, ingredientes em casa, etiquetas e relatórios. Funciona no celular e no computador, pode ser instalado como app (PWA) e sincroniza pelo Firebase com login Google.
 
 Site: https://vitoriapac.github.io/DespensaApp/
+
+## Funções
+
+- **Início:** marmita de hoje, o que descongelar para amanhã, quantos dias de trabalho o estoque cobre, avisos e compras.
+- **Congelador:** lotes por validade ou por gaveta, com barra de validade, foto do lote e etiquetas em PDF.
+- **Agenda:** escalas (5x2, 6x1, 12x36), reservas, planejamento automático, mês e semana.
+- **Cozinhar:** quantas marmitas faltam no período, **cardápio sugerido**, **repetir uma produção anterior**, lista de compras, ingredientes em casa e cronograma com timers.
+- **Receitas:** fotos, **importar receita colada** (site, WhatsApp), ajuste de porções, **nutrição estimada** (kcal, proteína e fibra por porção) e monte sua marmita.
+- **Relatórios:** consumo, desperdício, custos, variedade e médias nutricionais estimadas.
 
 ## Como rodar no computador
 
@@ -15,7 +26,9 @@ npm install          # instala esbuild, TypeScript, Playwright e pdf-lib
 npm run dev          # abre em http://localhost:8000 e recompila a cada alteração
 npm run typecheck    # confere os tipos (TypeScript)
 npm run build        # gera a versão final em dist/
-npm test             # testes de ponta a ponta sobre dist/ (rode o build antes)
+npm test             # testes de unidade + testes de ponta a ponta sobre dist/ (rode o build antes)
+npm run test:unit    # só as regras (Node, sem navegador)
+npm run test:e2e     # só os testes no navegador
 npm run check        # tudo acima em sequência
 ```
 
@@ -23,7 +36,7 @@ Na primeira vez, para os testes, rode também `npx playwright install chromium`.
 
 ## Publicação
 
-Cada envio para a branch `main` dispara o GitHub Actions (`.github/workflows/deploy.yml`), que confere os tipos, gera o build, roda os testes e publica a pasta `dist/` no GitHub Pages. Se algum teste falhar, o site não é atualizado.
+Cada envio para a branch `main` (e cada pull request) dispara o GitHub Actions (`.github/workflows/deploy.yml`), que confere os tipos, gera o build e roda os testes de unidade e de ponta a ponta. Na `main`, se tudo passar, publica a pasta `dist/` no GitHub Pages. Se algum teste falhar, o site não é atualizado e as capturas das telas com problema ficam disponíveis na execução, em **falhas-dos-testes**.
 
 Configuração única no GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
@@ -51,8 +64,10 @@ src/
                      pantry, crono, recipes, reports
   actions/           o que cada botão faz, agrupado por tela (chamado via A.nome() no HTML)
 public/              arquivos copiados como estão: fotos, ícones, manifesto e service worker
-tests/run.mjs        testes de ponta a ponta (Playwright)
+tests/unit.test.ts   testes de unidade: leitura de ingredientes, importação de receita, nutrição
+tests/run.mjs        testes de ponta a ponta (Playwright): fluxos completos no navegador
 firestore.rules      regras de segurança do Firestore
+storage.rules        regras de segurança do Firebase Storage (fotos)
 ```
 
 **Como as peças conversam:** uma tela (`views/`) só lê o estado e monta HTML. Os botões chamam `A.algumaCoisa()`, definido em `actions/`. A ação altera `s` (o estado) usando as regras de `domain/` e chama `commit()`, que salva no aparelho, agenda a sincronização e redesenha a tela.
@@ -67,7 +82,21 @@ firestore.rules      regras de segurança do Firestore
 4. **Firestore Database → Criar banco** (São Paulo, modo de produção) e, na aba **Regras**, cole `firestore.rules` e publique.
 5. **Configurações do projeto → Seus apps → Web**: copie o `firebaseConfig` para `src/data/config.ts`.
 
-Os dados ficam em `users/{uid}/app/state`, e as fotos próprias em `users/{uid}/photos`. Cada aparelho guarda uma cópia local e funciona sem internet. Mudanças de aparelhos diferentes são mescladas item a item; se o mesmo item mudar nos dois, vale a alteração deste aparelho. Antes de mesclar, importar ou apagar tudo, o app guarda uma cópia em **Relatórios → Versões neste aparelho**.
+### Fotos no Firebase Storage (opcional)
+
+As fotos tiradas no app vão para o Firebase Storage, e o banco guarda só o endereço. Isso evita o limite de 1 MB por documento do Firestore e deixa a sincronização mais leve.
+
+O Firebase passou a exigir o plano **Blaze** (pago por uso) para usar o Storage. Há uma faixa de uso sem custo, mas é preciso cadastrar um cartão. Para ativar:
+
+1. No console do Firebase, **Fazer upgrade → Blaze**. Se quiser, crie um alerta de orçamento baixo (por exemplo, R$ 5) em **Uso e faturamento**.
+2. **Storage → Começar**, escolha a região e crie o bucket.
+3. Na aba **Regras** do Storage, cole `storage.rules` e publique.
+
+Sem o Storage, o app continua funcionando: as fotos ficam no próprio Firestore, como antes. Quando o Storage é ativado, as fotos antigas migram sozinhas. Em **Relatórios → Sincronização** aparece onde as fotos estão sendo guardadas.
+
+### Onde ficam os dados
+
+Os dados ficam em `users/{uid}/app/state`; as fotos, em `users/{uid}/photos` (Firestore) ou `users/{uid}/photos/*.jpg` (Storage). Cada aparelho guarda uma cópia local e funciona sem internet. Mudanças de aparelhos diferentes são mescladas item a item; se o mesmo item mudar nos dois, vale a alteração deste aparelho. Cada gravação guarda de qual versão partiu (`parent`). Se dois aparelhos gravarem ao mesmo tempo, o app percebe que as versões divergiram e mescla as duas a partir do ancestral comum, sem perder o que cada um incluiu. Atualizações vindas de outro aparelho não apagam o que você está digitando. Antes de mesclar, importar ou apagar tudo, o app guarda uma cópia em **Relatórios → Versões neste aparelho**.
 
 ## Regras de negócio
 
@@ -79,3 +108,5 @@ Os dados ficam em `users/{uid}/app/state`, e as fotos próprias em `users/{uid}/
 - A lista de compras soma g com kg e ml com l, nunca junta unidades incompatíveis e desconta o que está em **Ingredientes em casa** com o mesmo nome e unidade.
 - O custo da receita usa os preços pagos nas últimas compras quando pelo menos 60% dos ingredientes (sem contar temperos) têm preço. Se não, usa o custo informado à mão.
 - Datas são tratadas no fuso local do aparelho.
+- **Cardápio sugerido:** prioriza receitas com pouco estoque, favoritas e bem avaliadas, e as que usam ingredientes de casa que vencem em até 7 dias. Evita repetir o que foi produzido nas últimas 3 semanas, limita cada proteína a metade das receitas e inclui peixe quando há receita de peixe e 3 ou mais receitas no cardápio.
+- **Nutrição estimada:** usa valores médios por 100 g de alimentos crus da Tabela Brasileira de Composição de Alimentos (TACO/Unicamp), medidas caseiras convertidas em gramas e o rendimento da receita. Temperos e itens "a gosto" não entram. Só é exibida como confiável quando pelo menos 70% dos ingredientes são reconhecidos. É informativa e não substitui orientação profissional.

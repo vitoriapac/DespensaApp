@@ -31,3 +31,13 @@ export function render(){navs();const v={inicio:vHome,congelador:vFreezer,agenda
   const y=scrollY;setHTML($('#view'),v()+(s.sample?`<div class="sample">${ic('spark')}<span class="grow">Você está vendo dados de exemplo (lotes e agenda). As receitas são suas.</span><button class="btn sm alt" onclick="A.clearSample()">Começar do zero</button></div>`:''));
   if(ui._keep)scrollTo(0,y);ui._keep=false;setSync(syncState)}
 export const keep=()=>{ui._keep=true};
+
+/** Redesenha por causa de uma atualização vinda de outro aparelho, sem apagar o que a pessoa está digitando. */
+export function renderSoft(){
+  const typed=[...document.querySelectorAll<HTMLInputElement|HTMLTextAreaElement>('#view input[id],#view textarea[id]')]
+    .filter(e=>!['checkbox','radio','file'].includes((e as HTMLInputElement).type)&&e.value!==e.defaultValue).map(e=>[e.id,e.value]);
+  const act=document.activeElement as HTMLInputElement|null;const actId=act&&act.closest&&act.closest('#view')?act.id:'';
+  let a=0,b=0;try{a=act.selectionStart;b=act.selectionEnd}catch(e){}
+  ui._keep=true;render();
+  typed.forEach(([id,v])=>{const e=document.getElementById(id) as HTMLInputElement|null;if(e&&e.value===e.defaultValue)e.value=v});
+  if(actId){const e=document.getElementById(actId) as HTMLInputElement|null;if(e&&e!==document.activeElement){e.focus();try{e.setSelectionRange(a,b)}catch(x){}}}}

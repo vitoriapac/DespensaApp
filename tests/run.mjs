@@ -3,7 +3,7 @@
 // Variáveis opcionais: CHROME_PATH (navegador já instalado), HEADED=1 (ver o navegador).
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 
 const DIST = new URL('../dist/', import.meta.url).pathname;
@@ -54,7 +54,14 @@ async function test(name, fn) {
     await fn();
     if (errors.length > before) throw new Error('Erros na página: ' + errors.slice(before).join(' | '));
     passed++; console.log('  ✓', name);
-  } catch (e) { failed++; console.log('  ✗', name, '\n    ', e.message); }
+  } catch (e) {
+    failed++; console.log('  ✗', name, '\n    ', e.message);
+    // Captura de cada página aberta, para investigar a falha (o GitHub Actions guarda a pasta test-results/).
+    await mkdir('test-results', { recursive: true });
+    let k = 0;
+    for (const ctx of browser.contexts()) for (const pg of ctx.pages()) await pg.screenshot({ path: `test-results/${name.slice(0, 40).replace(/\W+/g, '-')}-${k++}.png`, fullPage: true }).catch(() => {});
+  }
+  for (const ctx of browser.contexts()) await ctx.close().catch(() => {});
 }
 function eq(a, b, msg) { if (a !== b) throw new Error(`${msg}: esperado ${b}, veio ${a}`); }
 function ok(v, msg) { if (!v) throw new Error(msg); }
@@ -143,13 +150,20 @@ await test('sincronização mescla alterações feitas em dois aparelhos', async
   const a = await page({ init: fake, expose }); await a.waitForTimeout(800);
   const b = await page({ init: fake, expose }); await b.waitForTimeout(800);
   await go(a, 'ingredientes'); await go(b, 'ingredientes');
-  await a.fill('#pnI', '1 kg feijão'); await b.fill('#pnI', '500 g tomate');
-  await Promise.all([a.click('form button:has-text("Adicionar")'), b.click('form button:has-text("Adicionar")')]);
+  const want = [];
+  // Quatro rodadas de inclusões ao mesmo tempo nos dois aparelhos, com intervalos diferentes.
+  for (const [i, gap] of [[1, 0], [2, 150], [3, 600], [4, 1200]]) {
+    await a.fill('#pnI', `1 kg item a${i}`); await b.fill('#pnI', `1 kg item b${i}`);
+    await Promise.all([a.click('form button:has-text("Adicionar")'), b.waitForTimeout(gap).then(() => b.click('form button:has-text("Adicionar")'))]);
+    want.push(`item a${i}`, `item b${i}`);
+  }
   const names = (s) => s.pantry.map((x) => x.name);
-  for (let i = 0; i < 20; i++) { await a.waitForTimeout(500); const x = names(await state(a)), y = names(await state(b)); if (x.includes('tomate') && y.includes('feijão')) break; }
+  const has = (s) => want.every((w) => names(s).includes(w));
+  for (let i = 0; i < 30; i++) { await a.waitForTimeout(500); if (has(await state(a)) && has(await state(b))) break; }
   const sa = await state(a), sb = await state(b);
-  ok(names(sa).includes('feijão') && names(sa).includes('tomate'), 'aparelho A tem os dois itens: ' + names(sa));
-  ok(names(sb).includes('feijão') && names(sb).includes('tomate'), 'aparelho B tem os dois itens');
+  ok(has(sa), 'aparelho A tem todos os itens: ' + names(sa).filter((n) => n.startsWith('item')));
+  ok(has(sb), 'aparelho B tem todos os itens: ' + names(sb).filter((n) => n.startsWith('item')));
+  eq(JSON.stringify(names(sa).sort()), JSON.stringify(names(sb).sort()), 'os dois aparelhos ficam iguais');
   await a.context().close(); await b.context().close();
 });
 
@@ -163,6 +177,48 @@ await test('layout não estoura a largura em celular pequeno e tem 2 e 3 colunas
     }
     await p.context().close();
   }
+});
+
+await test('cardápio sugerido e repetir produção', async () => {
+  const p = await page();
+  await go(p, 'cozinhar');
+  await p.click('button:has-text("Sugerir cardápio")');
+  ok(await p.isVisible('text=Cardápio sugerido'), 'janela do cardápio');
+  const n = await p.locator('.panel .li').count(); ok(n >= 2, 'ao menos 2 receitas sugeridas');
+  await p.click('button:has-text("Sugerir outro")');
+  await p.click('button:has-text("Usar este cardápio")');
+  let s = await state(p); const tot = Object.values(s.prod.targets).reduce((a, b) => a + b, 0);
+  ok(tot > 0, 'cardápio aplicado ao plano');
+  const prots = new Set(Object.keys(s.prod.targets).map((id) => s.recipes.find((r) => r.id === id).protein));
+  ok(prots.size >= 2, 'variedade de proteínas');
+  await p.click('button:has-text("Finalizar produção")'); await p.click('text=Adicionar ao congelador');
+  await p.waitForTimeout(200); await p.keyboard.press('Escape');
+  s = await state(p); ok(s.prodHist.length >= 1, 'produção registrada no histórico');
+  const last = s.prodHist.at(-1);
+  await go(p, 'cozinhar');
+  ok(await p.isVisible('text=Produções anteriores'), 'card de produções anteriores');
+  await p.click('.card:has-text("Produções anteriores") button:has-text("Repetir") >> nth=0');
+  s = await state(p);
+  for (const i of last.items) eq(s.prod.targets[i.rid], i.q, 'repetir copia as porções de ' + i.rname);
+  await p.context().close();
+});
+
+await test('importar receita colada e ver nutrição estimada', async () => {
+  const p = await page();
+  await go(p, 'receitas');
+  await p.click('button:has-text("Importar receita")');
+  await p.fill('#imT', 'Frango com legumes\nRende 4 porções\n\nIngredientes\n- 800 g de peito de frango\n- 1 xícara (chá) de arroz\n- 500 g de brócolis\n- sal a gosto\n\nModo de preparo\n1. Grelhe o frango.\n2. Cozinhe o arroz e o brócolis.');
+  await p.click('button:has-text("Ler receita")');
+  eq(await p.inputValue('#rN'), 'Frango com legumes', 'nome preenchido');
+  ok((await p.inputValue('#rI')).includes('800 g peito de frango'), 'ingredientes preenchidos');
+  await p.click('.panel button:has-text("Salvar receita")');
+  const s = await state(p); const r = s.recipes.at(-1);
+  eq(r.name, 'Frango com legumes', 'receita salva'); eq(r.protein, 'Frango', 'proteína deduzida'); eq(r.steps.length, 2, 'passos');
+  await p.keyboard.press('Escape');
+  await p.click(`.rcard:has-text("Frango com legumes")`);
+  ok(await p.isVisible('.panel .nutri'), 'nutrição estimada aparece no detalhe');
+  ok(/proteína/.test(await p.textContent('.panel .nutri')), 'proteína por porção');
+  await p.context().close();
 });
 
 await browser.close(); server.close();

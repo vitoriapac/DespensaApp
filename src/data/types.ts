@@ -28,6 +28,7 @@ export interface Move { id: string; ts: number; type: MoveType | string; rid: st
 export type DayType = '' | 'work' | 'off' | 'vacation' | 'holiday' | 'nolunch';
 export interface PantryItem { id: string; name: string; q: number | null; u: string; cat: string; bought: string; exp: string }
 export interface ShopItem { id: string; name: string; q: number | null; u: string; cat: string; done: boolean; have: boolean; price: number; est?: number; note?: string; src: 'plan' | 'manual' | string }
+export interface ProdRecord { id: string; date: string; items: { rid: string; rname: string; q: number }[] }
 export interface PriceRecord { d: string; p: number; q: number; u: string }
 
 export interface State {
@@ -46,6 +47,8 @@ export interface State {
   prices: Record<string, PriceRecord[]>;
   prod: { start: string; end: string; safety: number; targets: Record<string, number>; check: Record<string, boolean>; at?: string };
   schedule: { p: string; start: string; months: number; wd: number[] } | null;
+  /** Produções finalizadas, mais recentes no fim (até 20), para "Repetir produção". */
+  prodHist: ProdRecord[];
   [extra: string]: any;
 }
 
