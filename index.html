@@ -198,7 +198,7 @@ ol.steps{margin:0;padding-left:22px;display:grid;gap:10px}
 .panel h2{padding-right:44px;margin-bottom:6px}
 .toast{position:fixed;left:12px;right:12px;margin:0 auto;width:fit-content;bottom:calc(90px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--deep);color:#f6f3eb;border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 30px rgb(0 0 0/.25);max-width:calc(100vw - 24px)}
 .toast[hidden]{display:none}
-.toast button{background:#f6f3eb;color:var(--deep);border:0;border-radius:10px;padding:8px 12px;font-weight:700}
+.toast{max-width:calc(100vw - 24px)}.toast span{flex:1;min-width:0}.toast button{flex:none;background:#f6f3eb;color:var(--deep);border:0;border-radius:10px;padding:8px 12px;font-weight:700}
 @media(min-width:900px){.toast{bottom:24px}}
 .fab{position:fixed;right:18px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:26;width:58px;height:58px;border-radius:18px;border:0;background:var(--terra);color:#fff;display:grid;place-items:center;box-shadow:0 8px 24px rgb(0 0 0/.22)}
 .fab .i{width:26px;height:26px}
@@ -243,6 +243,24 @@ h3.ch{display:flex;align-items:center;gap:10px}
 .qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 .qbtn{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--surface);text-align:left;min-height:120px}
 .qbtn:hover{border-color:var(--moss)}
+.vbar{height:6px;border-radius:4px;background:var(--surface2);overflow:hidden;margin:6px 0 4px}.vbar i{display:block;height:100%;border-radius:4px}
+.shelf{background:light-dark(linear-gradient(180deg,#e6f0f2,#dde9ec),linear-gradient(180deg,#1b2a2f,#172327));border:1px solid light-dark(#cfdfe3,#26383d);border-radius:20px;padding:14px;margin-bottom:16px}
+.shelfh{margin-bottom:12px}.shelf .cards{gap:10px}.shelf .lot{box-shadow:0 2px 8px rgb(30 60 70/.08)}
+.seg button .i{width:17px;height:17px;vertical-align:-3px;margin-right:4px}
+.emptyx{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:24px 16px}
+.emptyx>svg{width:160px;height:110px;margin-bottom:6px}.emptyx p{max-width:320px}.emptyx .btn{margin-top:8px}
+.emptyx .a{fill:light-dark(#e6efe4,#22332a)}.emptyx .b{fill:light-dark(#d5e1d0,#2b3f34)}.emptyx .c{fill:#5f8f3e}.emptyx .d{fill:#c27639}
+.emptyx .st{fill:none;stroke:var(--moss);stroke-width:3;stroke-linecap:round}.emptyx .dash{stroke:var(--moss);stroke-width:2;stroke-dasharray:5 4;opacity:.7}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}
+.confetti i{position:absolute;top:-16px;height:12px;border-radius:2px;animation:fall 2s cubic-bezier(.3,.6,.6,1) forwards}
+@keyframes fall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(105vh) rotate(620deg);opacity:.85}}
+.tart.eaten .art{animation:eat .48s ease-in forwards}
+@keyframes eat{to{transform:translateY(-36px) scale(.86);opacity:0}}
+.themebtn{display:flex;align-items:center;gap:8px;background:rgb(255 255 255/.08);color:#dfe7da;border:0;border-radius:10px;padding:8px 10px;margin-bottom:12px;font-size:13px;font-weight:600}
+.tourart{margin:-20px -18px 0}.tourart .art{border-radius:22px 22px 0 0;aspect-ratio:16/9}
+.tourart.ic{display:grid;place-items:center;background:linear-gradient(135deg,var(--work),var(--surface2));aspect-ratio:16/9;border-radius:22px 22px 0 0}
+.cico.xl{width:92px;height:92px;border-radius:28px}.cico.xl .i{width:48px;height:48px}
+.dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:4px;background:var(--line)}.dots i.on{width:22px;background:var(--moss)}
 details summary{cursor:pointer;font-weight:700;padding:6px 0}
 .scrollseg{max-width:100%;overflow-x:auto;scrollbar-width:none}.scrollseg button{flex:none;white-space:nowrap}
 .panel.full{max-width:none;width:100%;height:100%;max-height:100vh;border-radius:0}
@@ -274,11 +292,12 @@ details summary{cursor:pointer;font-weight:700;padding:6px 0}
     <div class="brand">Despensa.</div>
     <div class="slogan">Comida de verdade, rotina mais leve.</div>
     <nav id="sidenav"></nav>
-    <div class="foot"><span class="sync" id="sync2">Salvo neste aparelho</span></div>
+    <div class="foot"><button class="themebtn" id="thBtn2" data-onclick="A.theme()" aria-label="Trocar tema"></button><span class="sync" id="sync2">Salvo neste aparelho</span></div>
   </aside>
   <div>
     <header class="top">
       <div class="brand">Despensa.<small><span class="sync" id="sync1">Salvo neste aparelho</span></small></div>
+      <button class="iconbtn" id="thBtn" data-onclick="A.theme()" aria-label="Trocar tema"></button>
       <a class="iconbtn" href="#relatorios" aria-label="Relatórios e backup"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M8 16v-5M13 16V8M18 16v-9"/></svg></a>
     </header>
     <main id="view"></main>
@@ -345,12 +364,28 @@ wheat:'<path d="M12 21V9M12 9c-2-1-3-3-3-5 2 0 3 1.5 3 3 0-1.5 1-3 3-3 0 2-1 4-3
 milk:'<path d="M8 2.5h8V5l2 3v13.5H6V8l2-3zM6 8h12M9.5 13h5"/>',shaker:'<path d="M8 9.5h8l-1 11.5H9zM9 9.5V7a3 3 0 0 1 6 0v2.5M11 5h.01M13 5h.01M11 14h2"/>',
 bottle:'<path d="M10 2.5h4V6l2 3v12a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9l2-3zM8 13.5h8"/>',bag:'<path d="M5 8h14l-1.2 13H6.2zM9 8V6.5a3 3 0 0 1 6 0V8"/>',
 utensils:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1.5-3 4-3 7h3v11"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',half:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>',
+drawer:'<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 12h18M10 8h4M10 16h4"/>',
 grid:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>'};
 const ic=(n,c='')=>P.replace('class="i"','class="i '+c+'"')+IC[n]+'</svg>';
 const CATIC={'Carnes e proteínas':['steak','#b05a36'],'Hortifruti':['carrot','#4f8a3a'],'Grãos e massas':['wheat','#b88a1e'],'Laticínios':['milk','#557fae'],'Temperos':['shaker','#9a5a8a'],'Molhos':['bottle','#c2452f'],'Congelados':['snow','#3f8aa8'],'Outros':['bag','#7a7a6e']};
 const PROTIC={Bovina:['steak','#9a3f2a'],Frango:['drum','#c97f2e'],Peixe:['fish','#3f8aa8'],'Suína':['pig','#c0645a'],Vegetariana:['leaf','#4f8a3a'],Ovos:['egg','#c79a1a'],Outra:['utensils','#7a7a6e']};
 const cico=([n,c],cls='')=>`<span class="cico ${cls}" style="--c:${c}">${ic(n)}</span>`;
-const catIco=(c,cls)=>cico(CATIC[c]||CATIC.Outros,cls);const protIco=(p,cls)=>cico(PROTIC[p]||PROTIC.Outra,cls);
+const catIco=(c,cls)=>cico(CATIC[c]||CATIC.Outros,cls);
+const EXA={
+freezer:'<rect class="a" x="38" y="8" width="84" height="96" rx="12"/><rect class="b" x="46" y="18" width="68" height="34" rx="6"/><rect class="b" x="46" y="58" width="68" height="38" rx="6"/><rect x="58" y="68" width="44" height="20" rx="5" fill="none" class="dash"/><path class="st" d="M80 25v20M71.3 30l17.4 10M88.7 30 71.3 40"/><rect class="c" x="112" y="30" width="4" height="16" rx="2"/>',
+cart:'<path class="a" d="M34 40h92l-10 52a8 8 0 0 1-8 6H52a8 8 0 0 1-8-6z"/><path class="st" d="M58 40c0-14 8-24 22-24s22 10 22 24"/><path class="st" d="M54 56h52M58 72h44"/><circle class="d" cx="118" cy="30" r="10"/><path class="c" d="M118 20c2-6 7-8 11-7-1 5-5 8-11 7z"/>',
+book:'<path class="a" d="M22 30c18-6 36-6 56 4v66c-20-10-38-10-56-4z"/><path class="b" d="M138 30c-18-6-36-6-56 4v66c20-10 38-10 56-4z"/><path class="st" d="M34 48h30M34 60h26M96 48h30M100 60h26"/><circle class="d" cx="128" cy="20" r="9"/>',
+jar:'<rect class="a" x="30" y="30" width="40" height="66" rx="10"/><rect class="c" x="34" y="22" width="32" height="10" rx="4"/><rect class="b" x="82" y="44" width="48" height="52" rx="10"/><rect class="d" x="86" y="36" width="40" height="10" rx="4"/><path class="st" d="M40 62h20M92 66h28"/>'};
+function emptyx(kind,title,txt,btn){return`<div class="emptyx"><svg viewBox="0 0 160 110" aria-hidden="true">${EXA[kind]}</svg><b>${title}</b><p class="small muted">${txt}</p>${btn||''}</div>`}
+function confetti(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}const d=document.createElement('div');d.className='confetti';const cols=['#c27639','#e4b96b','#a8b5a2','#315a43','#f3d8c4','#9fd4ab'];
+  for(let i=0;i<48;i++){const e=document.createElement('i');e.style.left=(Math.random()*100)+'%';e.style.background=cols[i%cols.length];e.style.animationDelay=(Math.random()*.5)+'s';e.style.animationDuration=(1.5+Math.random())+'s';e.style.width=(6+Math.random()*6)+'px';d.appendChild(e)}
+  document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+const TK='despensa-theme',HOST_THEME=document.documentElement.getAttribute('data-theme');
+const themePref=()=>{try{return localStorage.getItem(TK)||''}catch(e){return''}};
+function applyTheme(){const x=themePref();if(x)document.documentElement.setAttribute('data-theme',x);else if(HOST_THEME)document.documentElement.setAttribute('data-theme',HOST_THEME);else document.documentElement.removeAttribute('data-theme');
+  const ico=x==='dark'?'moon':x==='light'?'sun':'half';['#thBtn','#thBtn2'].forEach(q=>{const e=$(q);if(e)setHTML(e,ic(ico)+(q==='#thBtn2'?'<span>Tema: '+({dark:'escuro',light:'claro'}[x]||'automático')+'</span>':''))})}const protIco=(p,cls)=>cico(PROTIC[p]||PROTIC.Outra,cls);
 
 /* ---------- ingredients ---------- */
 const UNITS={g:'g',gr:'g',kg:'kg',mg:'mg',ml:'ml',l:'l',lt:'l',un:'un',und:'un',unid:'un',unidade:'un',unidades:'un',dente:'dente',dentes:'dente',
@@ -614,7 +649,7 @@ const NAV=[['inicio','Início','home'],['congelador','Congelador','snow'],['agen
 const ui={view:'inicio',month:today().slice(0,7),sel:today(),calMode:innerWidth<700?'semana':'mes',week:null,multi:false,msel:new Set(),rq:'',rf:'Todas',lf:'todos',ck:'plano',rp:'30',portions:{}};
 function route(){let h=(location.hash||'#inicio').slice(1);if(h==='compras'){ui.view='cozinhar';ui.ck='compras'}else if(h==='ingredientes'){ui.view='cozinhar';ui.ck='casa'}else if(h==='cozinhar'){ui.view=h;if(['compras','casa'].includes(ui.ck))ui.ck='plano'}else if(NAV.some(n=>n[0]===h))ui.view=h;else ui.view='inicio';render();window.scrollTo(0,0)}
 addEventListener('hashchange',route);
-function navs(){const cur=ui.view==='cozinhar'&&ui.ck==='compras'?'compras':ui.view==='cozinhar'&&ui.ck==='casa'?'ingredientes':ui.view;
+function navs(){setTimeout(applyTheme,0);const cur=ui.view==='cozinhar'&&ui.ck==='compras'?'compras':ui.view==='cozinhar'&&ui.ck==='casa'?'ingredientes':ui.view;
   const pend=s.shopping.items.filter(i=>!i.done&&!i.have).length;
   setHTML($('#sidenav'),`<button class="btn warn sideadd" onclick="A.quick()">${ic('plus')} Adicionar</button>`+NAV.map(([k,l,i])=>`<a href="#${k}" class="${cur===k?'on':''}">${ic(i)}<span class="grow">${l}</span>${k==='compras'&&pend?`<span class="nb2">${pend}</span>`:''}</a>`).join(''));
   const TB=[['inicio','Início','home'],['congelador','Congelador','snow'],['agenda','Agenda','cal'],null,['receitas','Receitas','book'],['compras','Compras','cart']];
@@ -644,7 +679,7 @@ function vHome(){const t=today(),tm=add(t,1),tt=dayType(t);const mt=mealsOn(t),m
   const meal0=mt[0],r0=meal0&&R(meal0.rid);
   const title=mt.length?mt.map(m=>esc(rname(m.rid,m.rname))).join(' + '):tt==='work'?'Nenhuma marmita planejada':tt?TYPES[tt]+' hoje':'Dia livre';
   const act=meal0?(meal0.status==='done'?`<span class="tag ok">${ic('check')} Consumida hoje</span><button class="btn sm ghost" onclick="A.unconsume('${meal0.id}')">${ic('undo')} Desfazer</button>`
-    :`<button class="btn warn big" onclick="A.consume('${meal0.id}')">${ic('check')} Comi esta marmita</button><button class="btn ghost" onclick="A.day('${t}')">Trocar</button>`)
+    :`<button class="btn warn big" onclick="A.eat('${meal0.id}')">${ic('check')} Comi esta marmita</button><button class="btn ghost" onclick="A.day('${t}')">Trocar</button>`)
     :`<button class="btn" onclick="A.day('${t}')">${ic('plus')} ${tt==='work'?'Escolher marmita':'Planejar'}</button>`;
   const heroArt=r0?art(r0):`<div class="art empty">${ic(tt==='work'?'alert':'cal')}</div>`;
   const tmTxt=mtm.length?`<b>Descongele hoje à noite</b><span class="small muted">${mtm.map(m=>esc(rname(m.rid,m.rname))).join(' + ')}</span>`:`<b>Amanhã: ${dayType(tm)==='work'?'sem marmita planejada':dayType(tm)?esc(TYPES[dayType(tm)]):'nada planejado'}</b><span class="small muted">${esc(cap(fdw(tm)))}</span>`;
@@ -666,21 +701,28 @@ function vHome(){const t=today(),tm=add(t,1),tt=dayType(t);const mt=mealsOn(t),m
     <div class="card stack"><div class="row between"><h2>Próximos 7 dias</h2><button class="btn sm ghost" onclick="A.go('agenda')">Agenda</button></div><div class="week">${week}</div></div>
     <div class="card stack"><div class="row"><span style="color:var(--terra)">${ic('chef')}</span><h2 class="grow">Próxima produção</h2></div><p>${nextCook}</p><div class="acts"><button class="btn" onclick="A.go('cozinhar')">Planejar produção</button><button class="btn alt" onclick="A.go('compras')">${ic('cart')} Compras</button></div></div>
    </div><div class="stack">
-    <div class="card"><h2 style="margin-bottom:6px">Consumir primeiro</h2><div class="list">${s.lots.filter(l=>l.qty>0).sort((a,b)=>a.best.localeCompare(b.best)).slice(0,4).map(l=>{const[c,txt]=bestBadge(l.best);return`<div class="li"><div class="thumb">${art(R(l.rid))}</div><div class="t"><b>${esc(rname(l.rid,l.rname))}</b><span class="small muted">${plural(l.qty,'unidade','unidades')}${l.loc?' · '+esc(l.loc):''}</span></div><span class="tag ${c}">${txt}</span></div>`}).join('')||'<div class="empty">Congelador vazio.</div>'}</div></div>
+    <div class="card"><h2 style="margin-bottom:6px">Consumir primeiro</h2><div class="list">${s.lots.filter(l=>l.qty>0).sort((a,b)=>a.best.localeCompare(b.best)).slice(0,4).map(l=>{const[c,txt]=bestBadge(l.best);return`<div class="li"><div class="thumb">${art(R(l.rid))}</div><div class="t"><b>${esc(rname(l.rid,l.rname))}</b><span class="small muted">${plural(l.qty,'unidade','unidades')}${l.loc?' · '+esc(l.loc):''}</span></div><span class="tag ${c}">${txt}</span></div>`}).join('')||emptyx('freezer','Congelador vazio','Quando você registrar marmitas, as que vencem antes aparecem aqui.')}</div></div>
    </div></div>`}
 
-function vFreezer(){const t=today();const lots=s.lots.filter(l=>l.qty>0).sort((a,b)=>a.best.localeCompare(b.best));
+function vbar(l){const tot=Math.max(1,diff(l.made,l.best)),left=diff(today(),l.best);const r=Math.max(0,Math.min(1,left/tot));const col=r>.5?'var(--ok)':r>.25?'#d9a23a':'var(--terra)';
+  return`<div class="vbar" title="Validade"><i style="width:${Math.max(4,r*100).toFixed(0)}%;background:${col}"></i></div>`}
+function lotCard(l){const[c,txt]=bestBadge(l.best);const r=R(l.rid);return`<div class="card lot"><div style="position:relative">${art(r)}<span class="badge ${c}">${ic('clock','')} ${txt}</span><button class="fav" style="color:var(--deep)" onclick="A.lotForm('${l.id}')" aria-label="Editar lote">${ic('edit')}</button></div>
+   <div><b>${esc(rname(l.rid,l.rname))}</b>${vbar(l)}<div class="small muted">${l.qty} de ${l.produced} · até ${esc(fd(l.best))}</div>${l.loc&&ui.fv!=='gaveta'?`<div class="small muted">${ic('pin')} ${esc(l.loc)}</div>`:''}<div class="small">${free(l.rid)} livres · ${resv(l.rid)} reservadas</div></div>
+   <div class="stepper" style="display:flex;justify-content:space-between"><button onclick="A.lotDown('${l.id}')" aria-label="Dar baixa">${ic('minus')}</button><span>${l.qty}</span><button onclick="A.lotUp('${l.id}')" aria-label="Corrigir para mais">${ic('plus')}</button></div></div>`}
+function vFreezer(){const t=today();const lots=s.lots.filter(l=>l.qty>0).sort((a,b)=>a.best.localeCompare(b.best));ui.fv=ui.fv||'validade';
   const f=ui.lf;const list=lots.filter(l=>f==='todos'||(f==='breve'&&diff(t,l.best)<=21)||(f==='livres'&&free(l.rid)>0)||(f==='reservadas'&&resv(l.rid)>0));
-  const thaw=s.meals.filter(m=>m.status==='thawing').length;
-  const cards=list.map(l=>{const[c,txt]=bestBadge(l.best);const r=R(l.rid);return`<div class="card lot"><div style="position:relative">${art(r)}<span class="badge ${c}">${ic('clock','')} ${txt}</span><button class="fav" style="color:var(--deep)" onclick="A.lotForm('${l.id}')" aria-label="Editar lote">${ic('edit')}</button></div>
-   <div><b>${esc(rname(l.rid,l.rname))}</b><div class="small muted">${l.qty} de ${l.produced} · preparo ${esc(fd(l.made))}</div>${l.loc?`<div class="small muted">${ic('pin')} ${esc(l.loc)}</div>`:''}<div class="small">${free(l.rid)} livres · ${resv(l.rid)} reservadas</div></div>
-   <div class="stepper" style="display:flex;justify-content:space-between"><button onclick="A.lotDown('${l.id}')" aria-label="Dar baixa">${ic('minus')}</button><span>${l.qty}</span><button onclick="A.lotUp('${l.id}')" aria-label="Corrigir para mais">${ic('plus')}</button></div></div>`}).join('');
+  const thaw=s.meals.filter(m=>m.status==='thawing').length;let body;
+  if(!list.length)body=lots.length?emptyx('freezer','Nada neste filtro','Troque o filtro acima para ver os outros lotes.'):emptyx('freezer','Congelador vazio','Registre as marmitas que você preparou para acompanhar validade e reservas.',`<button class="btn" onclick="A.lotForm()">${ic('plus')} Registrar lote</button>`);
+  else if(ui.fv==='gaveta'){const g={};list.forEach(l=>{const k=(l.loc||'').trim()||'Sem local definido';(g[k]=g[k]||[]).push(l)});
+   const keys=Object.keys(g).sort((a,b)=>(a==='Sem local definido')-(b==='Sem local definido')||a.localeCompare(b,'pt-BR'));
+   body=keys.map(k=>`<section class="shelf"><div class="row between shelfh"><div class="row" style="gap:10px"><span class="cico" style="--c:#3f8aa8">${ic('drawer')}</span><h2>${esc(k)}</h2></div><span class="tag">${plural(g[k].reduce((a,l)=>a+l.qty,0),'marmita','marmitas')}</span></div><div class="cards lots">${g[k].map(lotCard).join('')}</div></section>`).join('')}
+  else body=`<div class="cards lots">${list.map(lotCard).join('')}</div>`;
   const mv=s.moves.slice(-25).reverse().map(m=>`<div class="li"><span class="tag ${m.type==='discard'?'warn':m.type==='produce'?'ok':''}">${{produce:'Produção',consume:'Consumo',discard:'Descarte',adjust:'Correção',unconsume:'Estorno'}[m.type]||m.type}</span><div class="t"><b>${esc(m.rname||rname(m.rid))}</b><span class="small muted">${new Date(m.ts).toLocaleString('pt-BR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${m.note?' · '+esc(m.note):''}</span></div><span class="nowrap">${m.qty>0?'+':''}${m.qty}</span></div>`).join('');
   return`<div class="head"><div><h1>Congelador</h1><p>${plural(totPhys(),'marmita','marmitas')} · ${totPhys()-totRes()} livres · ${totRes()} reservadas${thaw?' · '+thaw+' descongelando':''}</p></div><div class="row"><button class="btn alt" onclick="A.labelsForm()">${ic('tag')} Etiquetas</button><button class="btn desk" onclick="A.lotForm()">${ic('plus')} Registrar lote</button></div></div>
-  <div class="chips" style="margin-bottom:14px">${[['todos','Todos'],['breve','Consumir primeiro'],['livres','Com livres'],['reservadas','Com reservas']].map(([k,l])=>`<button class="chip ${f===k?'on':''}" onclick="A.set('lf','${k}')">${l}</button>`).join('')}</div>
-  ${cards?`<div class="cards lots">${cards}</div>`:`<div class="empty">Nenhum lote aqui. Registre a produção para começar.<br><br><button class="btn" onclick="A.lotForm()">Registrar lote</button></div>`}
-  <div class="card" style="margin-top:18px"><details><summary>Histórico de movimentações</summary><div class="list">${mv||'<p class="muted">Sem movimentações.</p>'}</div></details></div>
-`}
+  <div class="row between" style="margin-bottom:14px;gap:10px"><div class="seg"><button class="${ui.fv==='validade'?'on':''}" onclick="A.set('fv','validade')">${ic('clock')} Por validade</button><button class="${ui.fv==='gaveta'?'on':''}" onclick="A.set('fv','gaveta')">${ic('drawer')} Por gaveta</button></div>
+  <div class="chips">${[['todos','Todos'],['breve','Consumir primeiro'],['livres','Com livres'],['reservadas','Com reservas']].map(([k,l])=>`<button class="chip ${f===k?'on':''}" onclick="A.set('lf','${k}')">${l}</button>`).join('')}</div></div>
+  ${body}
+  <div class="card" style="margin-top:18px"><details><summary>Histórico de movimentações</summary><div class="list">${mv||'<p class="muted">Sem movimentações.</p>'}</div></details></div>`}
 
 function cellHtml(k,sh){const ty=dayType(k),ms=mealsOn(k),t=today();const r=ms[0]&&R(ms[0].rid);
   const miss=ty==='work'&&!ms.length&&k>=t;const sk=ms.some(m=>sh.has(m.id));
@@ -737,7 +779,7 @@ function aggregate(){const map={};s.recipes.forEach(r=>{const f=(s.prod.targets[
 function vShop(tabs){const it=s.shopping.items;const done=it.filter(i=>i.done||i.have).length;const total=it.filter(i=>!i.have).reduce((a,i)=>a+(+i.price||+i.est||0),0);
   const groups=CATS.map(c=>[c,it.filter(i=>(i.cat||'Outros')===c)]).filter(g=>g[1].length);
   return`<div class="head"><div><h1>Compras</h1><p>${it.length?`${done} de ${it.length} itens resolvidos${total?' · cerca de '+money(total):''}`:'Gere a lista a partir do plano ou adicione itens.'}</p></div></div>${tabs}
-  <div class="grid2"><div class="card">${groups.length?groups.map(([c,items])=>`<div class="cat"><h3 class="ch">${catIco(c)}${c}</h3>${items.map(i=>`<div class="item ${i.done||i.have?'done':''}"><input type="checkbox" aria-label="Comprado" ${i.done?'checked':''} onchange="A.shopCk('${i.id}',this.checked)"><div class="t" onclick="A.itemForm('${i.id}')"><b>${esc(i.name)}</b>${i.have?'<span class="tag ok" style="margin-left:6px">tenho em casa</span>':''}${i.note||i.price||i.est?`<div class="small muted">${[i.note?esc(i.note):'',i.price?money(i.price):i.est?'≈ '+money(i.est):''].filter(Boolean).join(' · ')}</div>`:''}</div><span class="q">${esc(fmtQ(i.q,i.u))}</span></div>`).join('')}</div>`).join(''):'<div class="empty">Lista vazia.</div>'}
+  <div class="grid2"><div class="card">${groups.length?groups.map(([c,items])=>`<div class="cat"><h3 class="ch">${catIco(c)}${c}</h3>${items.map(i=>`<div class="item ${i.done||i.have?'done':''}"><input type="checkbox" aria-label="Comprado" ${i.done?'checked':''} onchange="A.shopCk('${i.id}',this.checked)"><div class="t" onclick="A.itemForm('${i.id}')"><b>${esc(i.name)}</b>${i.have?'<span class="tag ok" style="margin-left:6px">tenho em casa</span>':''}${i.note||i.price||i.est?`<div class="small muted">${[i.note?esc(i.note):'',i.price?money(i.price):i.est?'≈ '+money(i.est):''].filter(Boolean).join(' · ')}</div>`:''}</div><span class="q">${esc(fmtQ(i.q,i.u))}</span></div>`).join('')}</div>`).join(''):emptyx('cart','Lista vazia','Gere a lista pelo plano de produção ou adicione itens abaixo.')}
    <form class="row" style="margin-top:16px" onsubmit="event.preventDefault();A.addItem()"><input id="newItem" placeholder="Ex.: 1 kg tomate" aria-label="Novo item" class="grow" style="flex:1 1 180px"><button class="btn">${ic('plus')} Adicionar</button></form></div>
   <div class="stack"><div class="card stack"><h2>Ações</h2><div class="acts"><button class="btn" onclick="A.market()" ${it.length?'':'disabled'}>${ic('cart')} Modo mercado</button><a class="btn alt" href="${waLink()}" target="_blank" rel="noopener">${ic('chat')} WhatsApp</a><button class="btn alt" onclick="A.copyList()">${ic('copy')} Copiar lista</button><button class="btn" onclick="A.finishShop()" ${it.length?'':'disabled'}>${ic('check')} Concluir compras</button><button class="btn ghost" onclick="A.genShop()">Recalcular do plano</button></div><p class="note">Toque em um item para alterar quantidade, preço ou marcar que já tem em casa. Unidades compatíveis (g/kg, ml/l) são somadas e o que está em Em casa é descontado. Valores com ≈ vêm do último preço pago.</p></div>
    <div class="card"><details><summary>Listas anteriores (${s.shopHist.length})</summary><div class="list">${s.shopHist.slice().reverse().map(h=>`<div class="li"><div class="t"><b>${esc(fd(h.date,{day:'numeric',month:'long',year:'numeric'}))}</b><span class="small muted">${plural(h.count,'item','itens')}</span></div><span class="nowrap">${h.total?money(h.total):''}</span></div>`).join('')||'<p class="muted">Nenhuma ainda.</p>'}</div></details></div></div></div>`}
@@ -779,7 +821,7 @@ function vPantry(tabs){const ps=s.pantry.slice().sort((a,b)=>(a.exp||'9999').loc
   return`<div class="head"><div><h1>Ingredientes em casa</h1><p>${plural(ps.length,'item','itens')}${soon.length?' · '+soon.length+' vencem em até 7 dias':''}</p></div></div>${tabs}
   <div class="grid2"><div class="card">
    <form onsubmit="event.preventDefault();A.addPantry()"><label class="f" for="pnI" style="margin-top:0">Adicionar ingrediente</label><div class="row"><input id="pnI" placeholder="Ex.: 1 kg arroz" style="flex:2 1 160px"><input id="pnE" type="date" aria-label="Validade" style="flex:1 1 140px"><button class="btn">${ic('plus')} Adicionar</button></div><p class="note" style="margin-top:6px">A data é a validade (opcional). Os itens comprados entram aqui quando você conclui as compras.</p></form>
-   ${groups.length?groups.map(([c,items])=>`<div class="cat"><h3 class="ch">${catIco(c)}${c}</h3>${items.map(p=>{const[bc,bt]=pantryBadge(p);return`<div class="item"><div class="t" onclick="A.pantryForm('${p.id}')"><b>${esc(p.name)}</b><div class="small muted">${p.q!=null?esc(fmtQ(p.q,p.u)):'quantidade não informada'}</div></div><span class="tag ${bc}">${esc(bt)}</span></div>`}).join('')}</div>`).join(''):'<div class="empty" style="margin-top:14px">Nada registrado ainda.</div>'}
+   ${groups.length?groups.map(([c,items])=>`<div class="cat"><h3 class="ch">${catIco(c)}${c}</h3>${items.map(p=>{const[bc,bt]=pantryBadge(p);return`<div class="item"><div class="t" onclick="A.pantryForm('${p.id}')"><b>${esc(p.name)}</b><div class="small muted">${p.q!=null?esc(fmtQ(p.q,p.u)):'quantidade não informada'}</div></div><span class="tag ${bc}">${esc(bt)}</span></div>`}).join('')}</div>`).join(''):emptyx('jar','Nada registrado ainda','Adicione o que tem em casa ou conclua uma compra para preencher automaticamente.')}
   </div><div class="stack">
    <div class="card stack"><h2>Use logo</h2>${soon.length?`<p>${soon.map(p=>`<b>${esc(p.name)}</b> (${esc(pantryBadge(p)[1])})`).join(', ')}</p>${sugg.length?`<p class="small muted">Receitas que usam esses ingredientes:</p><div class="list">${sugg.map(r=>recipeRow(r)).join('')}</div>`:'<p class="small muted">Nenhuma receita sua usa esses ingredientes ainda.</p>'}`:'<p class="muted">Nenhum ingrediente vence nos próximos 7 dias.</p>'}</div>
    <div class="card stack"><h2>Dá para fazer com o que tem</h2>${cov.length?`<div class="list">${cov.map(x=>recipeRow(x.r,`${x.have} de ${x.of} ingredientes em casa`)).join('')}</div>`:'<p class="muted">Registre ingredientes para ver sugestões.</p>'}<p class="note">Temperos não entram na conta. O nome precisa ser igual ao da receita; plural e acentos são ignorados.</p></div>
@@ -825,7 +867,7 @@ function vRecipes(){const q=norm(ui.rq),f=ui.rf;const prots=[...new Set(s.recipe
   <div class="row" style="margin-bottom:10px"><div style="position:relative;flex:1 1 220px"><span style="position:absolute;left:12px;top:12px;color:var(--muted)">${ic('search')}</span><input id="rq" value="${esc(ui.rq)}" placeholder="Buscar por nome ou ingrediente" style="padding-left:40px" oninput="A.search(this.value)" aria-label="Buscar receitas"></div></div>
   <div class="chips" style="margin-bottom:14px">${['Todas','Favoritas',...prots,'Arquivadas'].map(k=>`<button class="chip ichip ${f===k?'on':''}" onclick="A.set('rf','${esc(k)}')">${k==='Todas'?ic('grid'):k==='Favoritas'?ic('heart'):k==='Arquivadas'?ic('box'):protIco(k,'sm')}${esc(k)}</button>`).join('')}</div>
   <div class="cards" id="rlist">${list.map(r=>`<div class="card rcard" role="button" tabindex="0" onclick="A.recipe('${r.id}')" onkeydown="if(event.key==='Enter')A.recipe('${r.id}')"><div style="position:relative">${art(r)}<button class="fav ${r.fav?'on':''}" onclick="event.stopPropagation();A.fav('${r.id}')" aria-label="Favoritar">${ic('heart')}</button></div>
-   <div class="b"><div class="row" style="gap:6px"><span class="tag ptag">${protIco(r.protein,'xs')}${esc(r.protein||'Outra')}</span>${phys(r.id)?`<span class="tag ok">${ic('snow')} ${phys(r.id)}</span>`:''}</div><h3>${esc(r.name)}</h3><span class="small muted">${r.time?r.time+' min · ':''}${r.yield} porções${recipeCost(r).v?' · '+money(recipeCost(r).v/r.yield)+'/porção':''}</span></div></div>`).join('')||'<div class="empty">Nenhuma receita encontrada.</div>'}</div>
+   <div class="b"><div class="row" style="gap:6px"><span class="tag ptag">${protIco(r.protein,'xs')}${esc(r.protein||'Outra')}</span>${phys(r.id)?`<span class="tag ok">${ic('snow')} ${phys(r.id)}</span>`:''}</div><h3>${esc(r.name)}</h3><span class="small muted">${r.time?r.time+' min · ':''}${r.yield} porções${recipeCost(r).v?' · '+money(recipeCost(r).v/r.yield)+'/porção':''}</span></div></div>`).join('')||emptyx('book','Nenhuma receita encontrada','Tente outra busca, outro filtro ou cadastre uma receita nova.',`<button class="btn" onclick="A.recipeForm()">${ic('plus')} Nova receita</button>`)}</div>
 `}
 
 function vReports(){const days=ui.rp==='all'?1e5:+ui.rp;const from=Date.now()-days*864e5;const fk=add(today(),-days);
@@ -853,7 +895,7 @@ function vReports(){const days=ui.rp==='all'?1e5:+ui.rp;const from=Date.now()-da
    <div class="card stack"><h2>Backup e dados</h2><p class="small muted">Exporte um backup de vez em quando. “Importar mesclando” junta o arquivo com os dados daqui sem apagar nada.</p>
     <div class="acts"><button class="btn alt" onclick="A.exportData()">${ic('dl')} Exportar backup</button><label class="btn alt">${ic('ul')} Importar e substituir<input type="file" accept=".json,application/json" hidden onchange="A.importFile(this)"></label><label class="btn alt">${ic('ul')} Importar mesclando<input type="file" accept=".json,application/json" hidden onchange="A.importMerge(this)"></label><button class="btn ghost" onclick="A.pasteForm()">Colar backup</button></div>
     ${versionsHtml()}
-    <div class="acts"><button class="btn ghost sm" onclick="A.restoreSeed()">Restaurar receitas iniciais</button><button class="btn ghost sm" onclick="A.wipe()">${ic('trash')} Apagar tudo</button></div></div></div></div>`}
+    <div class="acts"><button class="btn ghost sm" onclick="A.tour(0)">Ver o tour de novo</button><button class="btn ghost sm" onclick="A.restoreSeed()">Restaurar receitas iniciais</button><button class="btn ghost sm" onclick="A.wipe()">${ic('trash')} Apagar tudo</button></div></div></div></div>`}
 
 /* ---------- sheet forms ---------- */
 function open(html,cls){setHTML($('#sheetBody'),html);$('.panel').className='panel '+(cls||'');$('#sheet').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>{const f=$('#sheetBody input:not([type=hidden]),#sheetBody select,#sheetBody textarea');if(f&&innerWidth>=900)f.focus()},50)}
@@ -969,7 +1011,7 @@ window.A={
   const dp=document.getElementById('fpP')?.checked;const ids=[];let used=0;
   rs.forEach(r=>{const q=Math.max(0,Math.floor(+val('fp-'+r.id)||0));if(!q)return;const l={id:uid(),rid:r.id,rname:r.name,qty:q,produced:q,made:d,frozen:d,best:add(d,r.bestDays||60),loc,weight:0,notes:''};s.lots.push(l);ids.push(l.id);log('produce',r.id,l.id,q,'Produção');n+=q;
    if(dp)r.ingredients.forEach(i=>{if(i.q!=null&&usePantry(i.n,i.u,i.q*q/r.yield))used++})});
-  s.prod.targets={};s.prod.check={};close();ui.ck='plano';commit(`${n} marmitas no congelador`+(used?` · ${used} ingredientes baixados`:''),true);location.hash='congelador';
+  s.prod.targets={};s.prod.check={};close();ui.ck='plano';commit(`${n} marmitas no congelador`+(used?` · ${used} ingredientes baixados`:''),true);if(n)confetti();location.hash='congelador';
   if(ids.length)setTimeout(()=>A.labelsForm(ids.join(','),'Produção registrada!'),60)},
  /* recipes */
  recipe(id){const r=R(id);if(!r)return;const n=ui.portions[id]||r.yield;const f=n/r.yield;
@@ -1026,6 +1068,15 @@ window.A={
  importPaste(){importText(val('pb'))},
  restoreSeed(){snap();let n=0;SEED.forEach((o,i)=>{const r=mkRecipe(o,i);if(!s.recipes.some(x=>x.name===r.name)){r.id='r'+uid();s.recipes.push(r);n++}});commit(n?plural(n,'receita restaurada','receitas restauradas'):'As receitas iniciais já estão na biblioteca',!!n)},
  wipe(){keepVersion('Antes de apagar tudo');ask('Apagar todos os dados?','Receitas, estoque, agenda, compras e histórico serão apagados deste app em todos os aparelhos. Exporte um backup antes se quiser guardar.','Apagar tudo',()=>{snap();const b=blank();b.updated=Date.now();s=b;commit('Dados apagados',true)},true)},
+ eat(id){const a=$('.tart');let rm=false;try{rm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}if(!a||rm)return A.consume(id);a.classList.add('eaten');setTimeout(()=>A.consume(id),480)},
+ theme(){const order=['','light','dark'];const x=order[(order.indexOf(themePref())+1)%3];try{x?localStorage.setItem(TK,x):localStorage.removeItem(TK)}catch(e){}applyTheme();toast('Tema '+({dark:'escuro',light:'claro'}[x]||'automático (segue o aparelho)'))},
+ tour(i){i=+i||0;const S=[
+  ['Bem-vinda à Despensa','Veja quantas marmitas tem no congelador, o que comer hoje e qual tirar para descongelar amanhã. O anel do Início mostra quantos dias de trabalho o estoque cobre.',`<div class="tourart">${art(s.recipes[2]||s.recipes[0])}</div>`],
+  ['Planeje a semana','Marque seus dias de trabalho na Agenda, reserve uma marmita por dia ou deixe o planejamento automático escolher, priorizando o que vence antes.',`<div class="tourart ic">${cico(['cal','#315a43'],'xl')}</div>`],
+  ['Cozinhe com menos esforço','Calcule quantas marmitas fazer, gere a lista de compras, siga o cronograma e imprima etiquetas. O botão + adiciona qualquer coisa em dois toques.',`<div class="tourart ic">${cico(['chef','#b5652b'],'xl')}</div>`]];const[h,p,pic]=S[i];
+  open(`${pic}<h2 style="margin-top:16px">${h}</h2><p class="muted" style="margin:8px 0 16px">${p}</p><div class="dots">${S.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>
+  <div class="acts" style="margin-top:16px">${i<2?`<button class="btn" onclick="A.tour(${i+1})">Próximo</button><button class="btn ghost" onclick="A.tourEnd('')">Pular</button>`:`<button class="btn" onclick="A.tourEnd('')">Ver com exemplos</button>${s.sample?`<button class="btn ghost" onclick="A.tourEnd('zero')">Começar do zero</button>`:''}`}</div>`)},
+ tourEnd(m){try{localStorage.setItem('despensa-tour','1')}catch(e){}close();if(m==='zero'){s.lots=[];s.meals=[];s.days={};s.moves=[];s.prod.targets={};s.pantry=[];s.prices={};s.sample=false;commit('Pronto. Comece registrando seu primeiro lote.')}},
  quick(){const Q=[['snow','Registrar lote','Marmitas prontas para o congelador','lot'],['cal','Planejar dia','Escolher a marmita de um dia','day'],['cart','Item na lista','Algo para comprar','item'],['box','Ingrediente em casa','O que tem na despensa','pantry'],['book','Nova receita','Cadastrar um prato','recipe'],['chef','Planejar produção','Quanto cozinhar e comprar','prod']];
   open(`<h2>Adicionar</h2><div class="qgrid">${Q.map(([i,l,d,k])=>`<button class="qbtn" onclick="A.qa('${k}')"><span class="cico lg" style="--c:var(--moss)">${ic(i)}</span><b>${l}</b><span class="small muted">${d}</span></button>`).join('')}</div>`)},
  qa(k){if(k==='lot')return A.lotForm();if(k==='recipe')return A.recipeForm();if(k==='item')return A.quickItem();if(k==='day'){let d=today();for(let i=0;i<30;i++){const x=add(today(),i);if(dayType(x)==='work'&&!mealsOn(x).length){d=x;break}}ui.sel=d;return open(dayPanel(d))}
@@ -1091,7 +1142,7 @@ function versionsHtml(){let a=[];try{a=JSON.parse(localStorage.getItem(VK)||'[]'
 function setPhoto(id,file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const m=520,sc=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
   const src=c.toDataURL('image/jpeg',.74);photos[id]=src;savePhotos();photoRemote(id,src);URL.revokeObjectURL(img.src);res()};img.onerror=rej;img.src=URL.createObjectURL(file)})}
 
-route();connect();
+applyTheme();route();connect();try{if(!localStorage.getItem('despensa-tour')&&s.sample)setTimeout(()=>A.tour(0),400)}catch(e){}
 }
 </script>
 </body>
