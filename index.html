@@ -430,7 +430,7 @@ if(!s)s=seedSample(blank());
 try{photos=JSON.parse(localStorage.getItem(PK)||'{}')}catch(e){}
 /* ---------- sync engine (Claude db or Firebase), item-level merge ---------- */
 const IN_CLAUDE=!!(window.claude&&window.claude.use);
-const FIREBASE_CONFIG=null; /* no site: cole aqui o objeto firebaseConfig, ou configure pela tela Relatórios */
+const FIREBASE_CONFIG={apiKey:"AIzaSyAebrQH72hWhLDScUsXlDc3VHTDVm-C8Tc",authDomain:"despensa-889a3.firebaseapp.com",databaseURL:"https://despensa-889a3-default-rtdb.firebaseio.com",projectId:"despensa-889a3",storageBucket:"despensa-889a3.firebasestorage.app",messagingSenderId:"123675675680",appId:"1:123675675680:web:1a490dad31c7d727f48045"}; /* no site: cole aqui o objeto firebaseConfig, ou configure pela tela Relatórios */
 const BK='despensa-base',VK='despensa-versions',FK='despensa-fbcfg';
 let adapter=null,writing=false,again=false,wTimer=null,syncState='local',syncMsg='',base=null,fbUser=null,fbAuth=null;
 try{base=JSON.parse(localStorage.getItem(BK)||'null')}catch(e){}
