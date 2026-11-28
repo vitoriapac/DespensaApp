@@ -2,62 +2,80 @@
 
 Comida de verdade, rotina mais leve.
 
-App pessoal para organizar marmitas congeladas: receitas, congelador por lotes, agenda de trabalho, plano de produção, lista de compras, ingredientes em casa, etiquetas e relatórios. Funciona no celular e no computador, instala como app (PWA) e sincroniza pelo Firebase com login Google.
+App pessoal para organizar marmitas congeladas: receitas, congelador por lotes, agenda de trabalho, plano de produção, lista de compras, ingredientes em casa, etiquetas e relatórios. Funciona no celular e no computador, pode ser instalado como app (PWA) e sincroniza pelo Firebase com login Google.
 
-## Arquivos
+Site: https://vitoriapac.github.io/DespensaApp/
 
-| Arquivo | Para que serve |
-| --- | --- |
-| `index.html` | O app inteiro (HTML, CSS e JavaScript em um arquivo) |
-| `manifest.webmanifest`, `icon-*.png` | Instalação na tela inicial do celular |
-| `sw.js` | Abre o app sem internet |
-| `firestore.rules` | Regras de segurança do banco (cada pessoa só vê os próprios dados) |
-| `.nojekyll` | Faz o GitHub Pages publicar os arquivos como estão |
+## Como rodar no computador
 
-## 1. Publicar no GitHub Pages
+Precisa do [Node.js](https://nodejs.org) 20 ou mais novo.
 
-1. No repositório `DespensaApp`, clique em **Add file → Upload files** e envie todos os arquivos desta pasta para a raiz.
-2. Vá em **Settings → Pages**. Em *Source*, escolha **Deploy from a branch**, branch `main`, pasta `/ (root)`, e salve.
-3. Em um ou dois minutos o app fica em `https://vitoriapac.github.io/DespensaApp/`.
+```bash
+npm install          # instala esbuild, TypeScript, Playwright e pdf-lib
+npm run dev          # abre em http://localhost:8000 e recompila a cada alteração
+npm run typecheck    # confere os tipos (TypeScript)
+npm run build        # gera a versão final em dist/
+npm test             # testes de ponta a ponta sobre dist/ (rode o build antes)
+npm run check        # tudo acima em sequência
+```
 
-## 2. Criar o Firebase (uma vez, gratuito)
+Na primeira vez, para os testes, rode também `npx playwright install chromium`.
 
-1. Acesse [console.firebase.google.com](https://console.firebase.google.com) e clique em **Adicionar projeto**. Dê o nome `despensa`. O Google Analytics pode ficar desligado.
-2. **Authentication → Começar → Google**: ative, escolha o e-mail de suporte e salve.
-3. **Authentication → Configurações → Domínios autorizados → Adicionar domínio**: `vitoriapac.github.io`.
-4. **Firestore Database → Criar banco de dados**: local `southamerica-east1 (São Paulo)`, modo de produção.
-5. Na aba **Regras** do Firestore, apague o conteúdo, cole o arquivo `firestore.rules` e clique em **Publicar**.
-6. Clique na engrenagem (**Configurações do projeto**) → **Seus apps** → ícone **Web** (`</>`). Dê o apelido `Despensa` e registre (não precisa do Firebase Hosting).
-7. Copie o bloco `const firebaseConfig = { ... }` que aparece.
+## Publicação
 
-## 3. Conectar o app
+Cada envio para a branch `main` dispara o GitHub Actions (`.github/workflows/deploy.yml`), que confere os tipos, gera o build, roda os testes e publica a pasta `dist/` no GitHub Pages. Se algum teste falhar, o site não é atualizado.
 
-Escolha um dos jeitos:
+Configuração única no GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
-- **Pelo app (mais fácil):** abra o site, vá em **Relatórios → Sincronização**, cole o `firebaseConfig`, salve e toque em **Entrar com o Google**. Repita a colagem uma vez em cada aparelho.
-- **No código (cola uma vez só):** em `index.html`, procure `const FIREBASE_CONFIG=null;` e troque `null` pelo objeto copiado, por exemplo:
-  ```js
-  const FIREBASE_CONFIG={apiKey:"...",authDomain:"despensa-xxxx.firebaseapp.com",projectId:"despensa-xxxx",storageBucket:"...",messagingSenderId:"...",appId:"..."};
-  ```
-  Esses dados podem ficar públicos: quem protege as informações são as regras do passo 2.5 e o login.
+## Estrutura
 
-## 4. Trazer os dados da versão no Claude
+```
+src/
+  main.ts            ponto de entrada: junta as ações e inicia o app
+  index.html         página base (o build copia para dist/)
+  styles/            base · components · views · overlays · visual (main.css importa na ordem)
+  app/router.ts      rotas (#inicio, #congelador...), estado da interface e render()
+  core/              utilidades, ícones, eventos (data-onclick), arquivos, registro de ações (A)
+  data/
+    types.ts         modelo de dados (State, Recipe, Lot, Meal...)
+    store.ts         estado atual, commit (salvar + sincronizar + redesenhar), desfazer
+    sync.ts          sincronização com mescla item a item; adaptador do Claude
+    firebase.ts      login Google e Firestore (site)
+    config.ts        configuração do Firebase
+    seed.ts          receitas iniciais, dados de exemplo, migração de versões antigas
+    backup.ts        importar backup (substituir ou mesclar)
+  domain/            regras de negócio sem tela: estoque e reservas, ingredientes e unidades,
+                     ingredientes em casa e preços, cronograma, planejamento automático, monte sua marmita
+  ui/                peças de interface: ilustrações e fotos, janelas, tema, timers, etiquetas em PDF
+  views/             uma função por tela, que devolve o HTML: home, freezer, agenda, cook, shopping,
+                     pantry, crono, recipes, reports
+  actions/           o que cada botão faz, agrupado por tela (chamado via A.nome() no HTML)
+public/              arquivos copiados como estão: fotos, ícones, manifesto e service worker
+tests/run.mjs        testes de ponta a ponta (Playwright)
+firestore.rules      regras de segurança do Firestore
+```
 
-No app dentro do Claude, vá em **Relatórios → Exportar backup**. No site, já logada, use **Importar mesclando** com esse arquivo.
+**Como as peças conversam:** uma tela (`views/`) só lê o estado e monta HTML. Os botões chamam `A.algumaCoisa()`, definido em `actions/`. A ação altera `s` (o estado) usando as regras de `domain/` e chama `commit()`, que salva no aparelho, agenda a sincronização e redesenha a tela.
 
-## Como a sincronização funciona
+**Por que `onclick="A.x()"` funciona com política de segurança rígida:** `core/dom.ts` troca esses atributos por `data-onclick` antes de inserir o HTML e executa a ação por delegação de eventos, sem `eval`.
 
-- Os dados ficam no Firestore em `users/{seu uid}/app/state` e as fotos em `users/{seu uid}/photos`.
-- Cada aparelho guarda uma cópia local e funciona sem internet. Quando volta a conexão, as mudanças são **mescladas item a item**: um lote novo no celular e uma receita editada no computador continuam existindo. Se o mesmo item for alterado nos dois lugares, vale a alteração deste aparelho.
-- Antes de mesclar, importar ou apagar tudo, o app guarda uma cópia em **Relatórios → Versões neste aparelho**.
+## Firebase (login e sincronização)
+
+1. No [console do Firebase](https://console.firebase.google.com), crie o projeto.
+2. **Authentication → Método de login → Google**: ative.
+3. **Authentication → Configurações → Domínios autorizados**: adicione `vitoriapac.github.io`.
+4. **Firestore Database → Criar banco** (São Paulo, modo de produção) e, na aba **Regras**, cole `firestore.rules` e publique.
+5. **Configurações do projeto → Seus apps → Web**: copie o `firebaseConfig` para `src/data/config.ts`.
+
+Os dados ficam em `users/{uid}/app/state`, e as fotos próprias em `users/{uid}/photos`. Cada aparelho guarda uma cópia local e funciona sem internet. Mudanças de aparelhos diferentes são mescladas item a item; se o mesmo item mudar nos dois, vale a alteração deste aparelho. Antes de mesclar, importar ou apagar tudo, o app guarda uma cópia em **Relatórios → Versões neste aparelho**.
 
 ## Regras de negócio
 
 - **Estoque físico** = soma das unidades dos lotes. **Reservada** = marmita planejada ou descongelando. **Livre** = físico − reservadas.
-- Reservar não dá baixa. Confirmar consumo tira 1 unidade do lote que vence primeiro. Confirmar duas vezes não gera baixa dupla.
+- Reservar não dá baixa. Confirmar o consumo tira 1 unidade do lote que vence primeiro, e confirmar duas vezes não gera baixa dupla.
 - Cancelar uma reserva libera a unidade. Desfazer um consumo devolve a unidade ao lote.
-- O estoque nunca fica negativo. Não é possível dar baixa em unidades reservadas sem cancelar a reserva antes.
-- Mudar a agenda não apaga marmitas físicas. Arquivar ou editar uma receita não altera lotes nem histórico (cada lote e refeição guarda o nome da receita).
+- O estoque nunca fica negativo, e não é possível dar baixa em unidades reservadas sem cancelar a reserva antes.
+- Mudar a agenda não apaga marmitas físicas. Editar ou arquivar uma receita não altera lotes nem histórico, porque cada lote e refeição guarda o nome da receita.
 - A lista de compras soma g com kg e ml com l, nunca junta unidades incompatíveis e desconta o que está em **Ingredientes em casa** com o mesmo nome e unidade.
 - O custo da receita usa os preços pagos nas últimas compras quando pelo menos 60% dos ingredientes (sem contar temperos) têm preço. Se não, usa o custo informado à mão.
 - Datas são tratadas no fuso local do aparelho.

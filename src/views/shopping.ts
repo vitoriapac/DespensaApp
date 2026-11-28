@@ -1,0 +1,24 @@
+// Tela Compras e modo mercado.
+import { ui } from '../app/router';
+import { catIco, ic } from '../core/icons';
+
+import { esc, fd, money, plural } from '../core/utils';
+import { s } from '../data/store';
+import { CATS, fmtQ } from '../domain/ingredients';
+import { emptyx } from '../ui/empty';
+
+export function vShop(tabs){const it=s.shopping.items;const done=it.filter(i=>i.done||i.have).length;const total=it.filter(i=>!i.have).reduce((a,i)=>a+(+i.price||+i.est||0),0);
+  const groups=CATS.map(c=>[c,it.filter(i=>(i.cat||'Outros')===c)] as [string,any[]]).filter(g=>g[1].length);
+  return`<div class="head"><div><h1>Compras</h1><p>${it.length?`${done} de ${it.length} itens resolvidos${total?' · cerca de '+money(total):''}`:'Gere a lista a partir do plano ou adicione itens.'}</p></div></div>${tabs}
+  <div class="grid2"><div class="card">${groups.length?groups.map(([c,items])=>`<div class="cat"><h3 class="ch">${catIco(c)}${c}</h3>${items.map(i=>`<div class="item ${i.done||i.have?'done':''}"><input type="checkbox" aria-label="Comprado" ${i.done?'checked':''} onchange="A.shopCk('${i.id}',this.checked)"><div class="t" onclick="A.itemForm('${i.id}')"><b>${esc(i.name)}</b>${i.have?'<span class="tag ok" style="margin-left:6px">tenho em casa</span>':''}${i.note||i.price||i.est?`<div class="small muted">${[i.note?esc(i.note):'',i.price?money(i.price):i.est?'≈ '+money(i.est):''].filter(Boolean).join(' · ')}</div>`:''}</div><span class="q">${esc(fmtQ(i.q,i.u))}</span></div>`).join('')}</div>`).join(''):emptyx('cart','Lista vazia','Gere a lista pelo plano de produção ou adicione itens abaixo.')}
+   <form class="row" style="margin-top:16px" onsubmit="event.preventDefault();A.addItem()"><input id="newItem" placeholder="Ex.: 1 kg tomate" aria-label="Novo item" class="grow" style="flex:1 1 180px"><button class="btn">${ic('plus')} Adicionar</button></form></div>
+  <div class="stack"><div class="card stack"><h2>Ações</h2><div class="acts"><button class="btn" onclick="A.market()" ${it.length?'':'disabled'}>${ic('cart')} Modo mercado</button><a class="btn alt" href="${waLink()}" target="_blank" rel="noopener">${ic('chat')} WhatsApp</a><button class="btn alt" onclick="A.copyList()">${ic('copy')} Copiar lista</button><button class="btn" onclick="A.finishShop()" ${it.length?'':'disabled'}>${ic('check')} Concluir compras</button><button class="btn ghost" onclick="A.genShop()">Recalcular do plano</button></div><p class="note">Toque em um item para alterar quantidade, preço ou marcar que já tem em casa. Unidades compatíveis (g/kg, ml/l) são somadas e o que está em Em casa é descontado. Valores com ≈ vêm do último preço pago.</p></div>
+   <div class="card"><details><summary>Listas anteriores (${s.shopHist.length})</summary><div class="list">${s.shopHist.slice().reverse().map(h=>`<div class="li"><div class="t"><b>${esc(fd(h.date,{day:'numeric',month:'long',year:'numeric'}))}</b><span class="small muted">${plural(h.count,'item','itens')}</span></div><span class="nowrap">${h.total?money(h.total):''}</span></div>`).join('')||'<p class="muted">Nenhuma ainda.</p>'}</div></details></div></div></div>`}
+export function listText(){const t=CATS.map(c=>{const it=s.shopping.items.filter(i=>(i.cat||'Outros')===c&&!i.have);return it.length?'*'+c+'*\n'+it.map(i=>`${i.done?'✓':'•'} ${i.q!=null?fmtQ(i.q,i.u)+' ':''}${i.name}`).join('\n'):''}).filter(Boolean).join('\n\n');return'Lista de compras · Despensa\n\n'+t}
+export const waLink=()=>'https://wa.me/?text='+encodeURIComponent(listText());
+export function marketHtml(){const it=s.shopping.items.filter(i=>!i.have);const done=it.filter(i=>i.done).length;const show=ui.mkHide?it.filter(i=>!i.done):it;const tot=it.reduce((a,i)=>a+(+i.price||+i.est||0),0);
+  const groups=CATS.map(c=>[c,show.filter(i=>(i.cat||'Outros')===c)] as [string,any[]]).filter(g=>g[1].length);
+  return`<h2>Modo mercado</h2><p class="muted">${done} de ${it.length} no carrinho${tot?' · cerca de '+money(tot):''}</p><div class="bar" style="margin-top:8px"><i style="width:${it.length?done/it.length*100:0}%"></i></div>
+  <div class="acts" style="margin:12px 0"><button class="btn sm alt" onclick="A.mkHide()">${ui.mkHide?'Mostrar comprados':'Ocultar comprados'}</button><a class="btn sm alt" href="${waLink()}" target="_blank" rel="noopener">${ic('chat')} WhatsApp</a></div>
+  ${groups.map(([c,items])=>`<h3 class="mcat ch">${catIco(c)}${c}</h3>${items.map(i=>`<button class="mrow ${i.done?'done':''}" onclick="A.mk('${i.id}')"><span class="ck">${i.done?ic('check'):''}</span><span class="n">${esc(i.name)}</span><span class="q">${esc(fmtQ(i.q,i.u))}</span></button>`).join('')}`).join('')||`<div class="empty">${it.length?'Tudo no carrinho!':'Lista vazia.'}</div>`}
+  <div class="acts" style="margin-top:18px"><button class="btn" onclick="A.close()">Fechar</button>${done?`<button class="btn alt" onclick="A.finishShop()">Concluir compras</button>`:''}</div>`}

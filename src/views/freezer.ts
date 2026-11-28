@@ -1,0 +1,29 @@
+// Tela Congelador: lotes por validade ou por gaveta.
+import { ui } from '../app/router';
+import { ic } from '../core/icons';
+
+import { diff, esc, fd, plural, today } from '../core/utils';
+import { s } from '../data/store';
+import { bestBadge, free, resv, rname, totPhys, totRes } from '../domain/stock';
+import { lotArt } from '../ui/art';
+import { emptyx } from '../ui/empty';
+
+export function vbar(l){const tot=Math.max(1,diff(l.made,l.best)),left=diff(today(),l.best);const r=Math.max(0,Math.min(1,left/tot));const col=r>.5?'var(--ok)':r>.25?'#d9a23a':'var(--terra)';
+  return`<div class="vbar" title="Validade"><i style="width:${Math.max(4,r*100).toFixed(0)}%;background:${col}"></i></div>`}
+export function lotCard(l){const[c,txt]=bestBadge(l.best);return`<div class="card lot"><div style="position:relative">${lotArt(l)}<span class="badge ${c}">${ic('clock','')} ${txt}</span><button class="fav" style="color:var(--deep)" onclick="A.lotForm('${l.id}')" aria-label="Editar lote">${ic('edit')}</button></div>
+   <div><b>${esc(rname(l.rid,l.rname))}</b>${vbar(l)}<div class="small muted">${l.qty} de ${l.produced} · até ${esc(fd(l.best))}</div>${l.loc&&ui.fv!=='gaveta'?`<div class="small muted">${ic('pin')} ${esc(l.loc)}</div>`:''}<div class="small">${free(l.rid)} livres · ${resv(l.rid)} reservadas</div></div>
+   <div class="stepper" style="display:flex;justify-content:space-between"><button onclick="A.lotDown('${l.id}')" aria-label="Dar baixa">${ic('minus')}</button><span>${l.qty}</span><button onclick="A.lotUp('${l.id}')" aria-label="Corrigir para mais">${ic('plus')}</button></div></div>`}
+export function vFreezer(){const t=today();const lots=s.lots.filter(l=>l.qty>0).sort((a,b)=>a.best.localeCompare(b.best));ui.fv=ui.fv||'validade';
+  const f=ui.lf;const list=lots.filter(l=>f==='todos'||(f==='breve'&&diff(t,l.best)<=21)||(f==='livres'&&free(l.rid)>0)||(f==='reservadas'&&resv(l.rid)>0));
+  const thaw=s.meals.filter(m=>m.status==='thawing').length;let body;
+  if(!list.length)body=lots.length?emptyx('freezer','Nada neste filtro','Troque o filtro acima para ver os outros lotes.'):emptyx('freezer','Congelador vazio','Registre as marmitas que você preparou para acompanhar validade e reservas.',`<button class="btn" onclick="A.lotForm()">${ic('plus')} Registrar lote</button>`);
+  else if(ui.fv==='gaveta'){const g={};list.forEach(l=>{const k=(l.loc||'').trim()||'Sem local definido';(g[k]=g[k]||[]).push(l)});
+   const keys=Object.keys(g).sort((a,b)=>+(a==='Sem local definido')-+(b==='Sem local definido')||a.localeCompare(b,'pt-BR'));
+   body=keys.map(k=>`<section class="shelf"><div class="row between shelfh"><div class="row" style="gap:10px"><span class="cico" style="--c:#3f8aa8">${ic('drawer')}</span><h2>${esc(k)}</h2></div><span class="tag">${plural(g[k].reduce((a,l)=>a+l.qty,0),'marmita','marmitas')}</span></div><div class="cards lots">${g[k].map(lotCard).join('')}</div></section>`).join('')}
+  else body=`<div class="cards lots">${list.map(lotCard).join('')}</div>`;
+  const mv=s.moves.slice(-25).reverse().map(m=>`<div class="li"><span class="tag ${m.type==='discard'?'warn':m.type==='produce'?'ok':''}">${{produce:'Produção',consume:'Consumo',discard:'Descarte',adjust:'Correção',unconsume:'Estorno'}[m.type]||m.type}</span><div class="t"><b>${esc(m.rname||rname(m.rid))}</b><span class="small muted">${new Date(m.ts).toLocaleString('pt-BR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${m.note?' · '+esc(m.note):''}</span></div><span class="nowrap">${m.qty>0?'+':''}${m.qty}</span></div>`).join('');
+  return`<div class="head"><div><h1>Congelador</h1><p>${plural(totPhys(),'marmita','marmitas')} · ${totPhys()-totRes()} livres · ${totRes()} reservadas${thaw?' · '+thaw+' descongelando':''}</p></div><div class="row"><button class="btn alt" onclick="A.labelsForm()">${ic('tag')} Etiquetas</button><button class="btn desk" onclick="A.lotForm()">${ic('plus')} Registrar lote</button></div></div>
+  <div class="row between" style="margin-bottom:14px;gap:10px"><div class="seg"><button class="${ui.fv==='validade'?'on':''}" onclick="A.set('fv','validade')">${ic('clock')} Por validade</button><button class="${ui.fv==='gaveta'?'on':''}" onclick="A.set('fv','gaveta')">${ic('drawer')} Por gaveta</button></div>
+  <div class="chips">${[['todos','Todos'],['breve','Consumir primeiro'],['livres','Com livres'],['reservadas','Com reservas']].map(([k,l])=>`<button class="chip ${f===k?'on':''}" onclick="A.set('lf','${k}')">${l}</button>`).join('')}</div></div>
+  ${body}
+  <div class="card" style="margin-top:18px"><details><summary>Histórico de movimentações</summary><div class="list">${mv||'<p class="muted">Sem movimentações.</p>'}</div></details></div>`}

@@ -1,0 +1,53 @@
+/* VOICE everyday kitchen notebook: warm, calm, practical
+   IDEA a freezer logbook + marmita labels: every dish drawn as its own lidded container seen from above
+   PICTURE the marmita illustration (protein, carb, veg compartments) on cards, hero and recipe pages
+   COLOUR creme ground, deep moss fields, sálvia, terracota accent for alerts, âmbar for warnings
+   TYPE Fraunces display + Figtree text
+   LAYOUT phone: green top band, content, bottom tabs; desktop: green sidebar + wide content, side panels */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f3eb,#111a15);--surface:light-dark(#fffdf8,#1a251f);--surface2:light-dark(#eee9dc,#223029);
+--ink:light-dark(#1f3328,#e8ede4);--muted:light-dark(#5c6c60,#a1afa4);--line:light-dark(#e1dbcc,#2f3e36);
+--moss:light-dark(#315a43,#8dbb9b);--btn:light-dark(#315a43,#3d7253);--deep:#243c30;--sage:#a8b5a2;
+--terra:light-dark(#b5652b,#e69a63);--terraBg:light-dark(#f6e0cf,#3b281c);--amber:light-dark(#9a6a12,#e4b96b);--amberBg:light-dark(#f7ead0,#3a3120);
+--ok:light-dark(#2f7a4c,#86c79c);--okBg:light-dark(#dcebdc,#1f3a2a);
+--work:light-dark(#dde8d6,#25392c);--vac:light-dark(#f5e5c2,#3c3320);--hol:light-dark(#f3d8c4,#40291c);--nol:light-dark(#ebe7de,#262b28);
+--r:16px;--shadow:0 1px 2px rgb(30 50 40/.06),0 4px 14px rgb(30 50 40/.06)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:650;letter-spacing:-.015em;line-height:1.1;margin:0}
+h1{font-size:clamp(28px,5vw,40px)}h2{font-size:22px}h3{font-size:17px;font-family:Figtree,sans-serif;font-weight:700;letter-spacing:0}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--terra);outline-offset:2px}
+.i{width:20px;height:20px;flex:none}
+/* shell */
+.app{min-height:100vh}
+.side{display:none}
+.top{background:var(--deep);color:#f6f3eb;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:20}
+.top .brand{font:650 22px Fraunces,Georgia,serif;flex:1}
+.top .brand small{display:block;font:500 12px Figtree,sans-serif;color:#c9d5c4}
+.iconbtn{width:44px;height:44px;border-radius:12px;border:0;display:grid;place-items:center;background:transparent;color:inherit}
+.top .iconbtn{background:rgb(255 255 255/.1)}
+.sync{font-size:12px;display:inline-flex;align-items:center;gap:6px;color:#c9d5c4}
+.sync::before{content:"";width:8px;height:8px;border-radius:50%;background:#e4b96b}
+.sync.ok::before{background:#8fd3a3}.sync.err::before{background:#e07b5a}
+main{padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px));max-width:1180px;margin:0 auto}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;color:var(--muted);text-decoration:none;font-size:12px;font-weight:600}
+.tabs a.on{color:var(--moss)}
+.tabs a.on .i{background:var(--okBg);border-radius:20px;padding:3px 14px;width:52px;height:28px}
+@media(min-width:900px){
+.app{display:grid;grid-template-columns:250px minmax(0,1fr)}
+.side{display:flex;flex-direction:column;gap:4px;background:var(--deep);color:#f6f3eb;padding:28px 16px;position:sticky;top:0;height:100vh;z-index:40}
+.side .brand{font:650 30px Fraunces,Georgia,serif;padding:0 10px}
+.side .slogan{color:#c9d5c4;font-size:14px;padding:0 10px 22px}
+.side a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:#dfe7da;text-decoration:none;font-weight:600}
+.side a:hover{background:rgb(255 255 255/.07)}
+.side a.on{background:#f6f3eb;color:var(--deep)}
+.side .foot{margin-top:auto;padding:10px}
+.top,.tabs{display:none}
+main{padding:32px 44px 48px}
+}

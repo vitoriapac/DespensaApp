@@ -1,0 +1,56 @@
+// Sincronização com mescla item a item (merge3) e adaptador do banco do Claude.
+import { keep, render } from '../app/router';
+import { $ } from '../core/utils';
+import { IN_CLAUDE } from './config';
+import { connectFirebase } from './firebase';
+import { fix } from './seed';
+import { photos, s, saveLocal, savePhotos, setS } from './store';
+
+
+/* ---------- sync engine (Claude db or Firebase), item-level merge ---------- */
+export const BK='despensa-base',VK='despensa-versions',FK='despensa-fbcfg';
+export let adapter=null,writing=false,again=false,wTimer=null,syncState='local',syncMsg='',base=null;
+try{base=JSON.parse(localStorage.getItem(BK)||'null')}catch(e){}
+export const saveBase=()=>{try{localStorage.setItem(BK,JSON.stringify(base))}catch(e){}};
+export function setSync(st:'ok'|'local'|'wait'|'err'|string,msg?:string){syncState=st;syncMsg=msg||'';const t=msg||{ok:'Sincronizado',local:'Salvo neste aparelho',wait:'Conectando…',err:'Sem conexão · salvo aqui'}[st];
+  ['#sync1','#sync2'].forEach(q=>{const e=$(q);if(e){e.textContent=t;e.className='sync '+(st==='ok'?'ok':st==='err'?'err':'')}})}
+export const J=x=>JSON.stringify(x);
+export function mergeList(b,l,r){b=b||[];l=l||[];r=r||[];const id=x=>x&&x.id?x.id:J(x);const B=new Map(b.map(x=>[id(x),J(x)])),L=new Map(l.map(x=>[id(x),x])),Rm=new Map(r.map(x=>[id(x),x]));
+  const pick=k=>{const lx=L.get(k),rx=Rm.get(k),bx=B.get(k);if(lx&&rx)return J(lx)===bx?rx:lx;if(lx)return bx==null||J(lx)!==bx?lx:null;if(rx)return bx==null||J(rx)!==bx?rx:null;return null};
+  const out=[],seen=new Set();[...l.map(id),...r.map(id)].forEach(k=>{if(seen.has(k))return;seen.add(k);const v=pick(k);if(v)out.push(v)});return out}
+export function mergeObj(b,l,r){b=b||{};l=l||{};r=r||{};const out={};new Set([...Object.keys(l),...Object.keys(r)]).forEach(k=>{const lx=l[k],rx=r[k],bx=J(b[k]);
+  if(lx!==undefined&&rx!==undefined)out[k]=J(lx)===bx?rx:lx;else if(lx!==undefined){if(b[k]===undefined||J(lx)!==bx)out[k]=lx}else if(b[k]===undefined||J(rx)!==bx)out[k]=rx});return out}
+export function merge3(b,l,r){b=b||{};const o={...r};['recipes','lots','meals','moves','pantry','shopHist'].forEach(k=>o[k]=mergeList(b[k],l[k],r[k]));
+  o.days=mergeObj(b.days,l.days,r.days);o.prices=mergeObj(b.prices,l.prices,r.prices);
+  o.shopping={items:mergeList(b.shopping&&b.shopping.items,l.shopping&&l.shopping.items,r.shopping&&r.shopping.items),created:(l.shopping||{}).created||(r.shopping||{}).created||''};
+  ['prod','schedule','sample'].forEach(k=>{o[k]=J(l[k])===J(b[k])?r[k]:l[k]});o.updated=Math.max(l.updated||0,r.updated||0);return o}
+export function keepVersion(label){try{const a=JSON.parse(localStorage.getItem(VK)||'[]');a.unshift({at:Date.now(),label,json:J(s)});localStorage.setItem(VK,J(a.slice(0,5)))}catch(e){}}
+export const dirty=()=>!!s.updated&&(!base||s.updated!==base.updated);
+export function onRemote(rem){if(!rem){flush();return}if(base&&rem.updated===base.updated)return;if(writing){again=true;return}
+  if(!s.updated||!dirty())setS(fix(rem.state));else{keepVersion('Antes de mesclar com outro aparelho');setS(fix(merge3(base,s,rem.state)));s.updated=Date.now();clearTimeout(wTimer);wTimer=setTimeout(flush,300)}
+  base=JSON.parse(J(rem.state));saveBase();saveLocal();keep();render()}
+export async function flush(){if(!adapter)return;if(writing){again=true;return}writing=true;
+  try{const rem=await adapter.get();
+    if(rem&&(!base||rem.updated!==base.updated)){if(!s.updated){setS(fix(rem.state));base=JSON.parse(J(rem.state));saveBase();saveLocal();keep();render();writing=false;setSync('ok');return}
+      setS(fix(merge3(base,s,rem.state)));keep();render()}
+    if(rem&&!dirty()&&base&&rem.updated===base.updated){writing=false;setSync('ok');return}
+    s.updated=Math.max(Date.now(),(rem&&rem.updated||0)+1);let j=J(s);if(j.length>240000){s.moves=s.moves.slice(-250);j=J(s)}
+    await adapter.set(j,s.updated);base=JSON.parse(j);saveBase();saveLocal();setSync('ok')}
+  catch(e){setSync('err',e&&e.code==='quota_exceeded'?'Armazenamento cheio':e&&e.code==='permission-denied'?'Sem permissão no Firebase':null)}
+  writing=false;if(again){again=false;flush()}}
+export function setAdapter(v){adapter=v}
+export function scheduleFlush(ms){clearTimeout(wTimer);wTimer=setTimeout(flush,ms)}
+export function photoRemote(rid,src){if(adapter&&adapter.photo)adapter.photo(rid,src).catch(()=>{})}
+export async function connectClaude(){setSync('wait');
+  try{const user=await window.claude.use('user');const id=user?await user.id():null;const db=await window.claude.use('db');
+    if(!db||!id){setSync('local');return}
+    const col=db.collection('data/users/'+id),ref=col.doc('state');
+    adapter={get:async()=>{const d=await ref.get();if(!d.exists)return null;const b=d.data();return{state:JSON.parse(b.json),updated:b.updated}},set:(j,up)=>ref.set({json:j,updated:up}),photo:(rid,src)=>src?col.doc('p-'+rid).set({src}):col.doc('p-'+rid).delete()};
+    const tm=setTimeout(()=>setSync('err'),10000);
+    col.onSnapshot(sn=>{if(sn.metadata.fromCache)return;clearTimeout(tm);let st=null,ph=false;
+      sn.docs.forEach(d=>{if(d.id==='state')st=d;else if(d.id.startsWith('p-')){const v=d.data();if(v&&v.src&&photos[d.id.slice(2)]!==v.src){photos[d.id.slice(2)]=v.src;ph=true}}});
+      if(ph){savePhotos();keep();render()}setSync('ok');
+      if(st&&st.exists){const b=st.data();try{onRemote({state:JSON.parse(b.json),updated:b.updated})}catch(e){}}else onRemote(null)},()=>setSync('err'))}catch(e){setSync('local')}}
+export function connect(){if(IN_CLAUDE)connectClaude();else{connectFirebase();if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+  const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l);
+  const ap=document.createElement('link');ap.rel='apple-touch-icon';ap.href='icon-192.png';document.head.appendChild(ap)}}
