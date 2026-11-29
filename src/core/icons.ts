@@ -35,7 +35,8 @@ drawer:'<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 12h18M10 
 grid:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>'};
 export const ic=(n,c='')=>P.replace('class="i"','class="i '+c+'"')+IC[n]+'</svg>';
 export const CATIC={'Carnes e proteínas':['steak','#b05a36'],'Hortifruti':['carrot','#4f8a3a'],'Grãos e massas':['wheat','#b88a1e'],'Laticínios':['milk','#557fae'],'Temperos':['shaker','#9a5a8a'],'Molhos':['bottle','#c2452f'],'Congelados':['snow','#3f8aa8'],'Outros':['bag','#7a7a6e']};
-export const PROTIC={Bovina:['steak','#9a3f2a'],Frango:['drum','#c97f2e'],Peixe:['fish','#3f8aa8'],'Suína':['pig','#c0645a'],Vegetariana:['leaf','#4f8a3a'],Ovos:['egg','#c79a1a'],Outra:['utensils','#7a7a6e']};
+// Paleta validada (faixa de luminosidade, croma e daltonismo entre vizinhas); Outra é o cinza neutro de "outros".
+export const PROTIC={Bovina:['steak','#a8402e'],Frango:['drum','#d08a1f'],Peixe:['fish','#2a7fb5'],'Suína':['pig','#c2508a'],Vegetariana:['leaf','#4f8a3a'],Ovos:['egg','#7a5bb0'],Outra:['utensils','#7a7a6e']};
 export const cico=([n,c],cls='')=>`<span class="cico ${cls}" style="--c:${c}">${ic(n)}</span>`;
 export const catIco=(c:string,cls?:string)=>cico(CATIC[c]||CATIC.Outros,cls);
 export const protIco=(p:string,cls?:string)=>cico(PROTIC[p]||PROTIC.Outra,cls);

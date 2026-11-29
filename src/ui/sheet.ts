@@ -14,3 +14,9 @@ export const val=id=>(document.getElementById(id) as HTMLInputElement)?.value??'
 export function recipeOptions(sel){return s.recipes.filter(r=>!r.archived||r.id===sel).map(r=>`<option value="${r.id}" ${r.id===sel?'selected':''}>${esc(r.name)}</option>`).join('')}
 
 export function askOk(){const f=askFn;askFn=null;close();f&&f()}
+
+/** Sugestões de nomes de ingredientes já usados (receitas, despensa e compras). */
+export function ingDatalist(id='ingNames'){const n=new Map<string,string>();
+  const add=(x?:string)=>{const v=(x||'').trim();if(v&&v.length<40)n.set(v.toLowerCase(),v)};
+  s.recipes.forEach(r=>r.ingredients.forEach(i=>add(i.n)));s.pantry.forEach(p=>add(p.name));s.shopping.items.forEach(i=>add(i.name));
+  return`<datalist id="${id}">${[...n.values()].sort((a,b)=>a.localeCompare(b,'pt-BR')).map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`}

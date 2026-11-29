@@ -131,7 +131,8 @@ await test('etiquetas em PDF, monte sua marmita e escolha de foto', async () => 
   let s = await state(p); ok(/ com /.test(s.recipes.at(-1).name), 'receita combinada criada');
   await p.keyboard.press('Escape');
   await p.click('.rcard >> nth=1'); await p.click('.panel button:has-text("Editar")');
-  await p.click('.ptile[data-k="empanado"]'); await p.click('.panel button:has-text("Salvar receita")');
+  await p.click('.fsteps button:has-text("Foto")');
+  await p.click('.ptile[data-k="empanado"]'); await p.click('.fstep.on button:has-text("Salvar receita")');
   s = await state(p); eq(s.recipes[1].photo, 'empanado', 'foto da galeria salva');
   ok(await p.evaluate(() => [...document.images].some((i) => i.src.includes('fotos/') && i.naturalWidth > 0)), 'fotos carregam');
   await p.context().close();
@@ -211,7 +212,7 @@ await test('importar receita colada e ver nutrição estimada', async () => {
   await p.click('button:has-text("Ler receita")');
   eq(await p.inputValue('#rN'), 'Frango com legumes', 'nome preenchido');
   ok((await p.inputValue('#rI')).includes('800 g peito de frango'), 'ingredientes preenchidos');
-  await p.click('.panel button:has-text("Salvar receita")');
+  await p.click('.fstep.on button:has-text("Salvar receita")');
   const s = await state(p); const r = s.recipes.at(-1);
   eq(r.name, 'Frango com legumes', 'receita salva'); eq(r.protein, 'Frango', 'proteína deduzida'); eq(r.steps.length, 2, 'passos');
   await p.keyboard.press('Escape');
@@ -219,6 +220,27 @@ await test('importar receita colada e ver nutrição estimada', async () => {
   ok(await p.isVisible('.panel .nutri'), 'nutrição estimada aparece no detalhe');
   ok(/proteína/.test(await p.textContent('.panel .nutri')), 'proteína por porção');
   await p.context().close();
+});
+
+await test('receita em etapas com ingrediente por chips', async () => {
+  const p = await page();
+  await go(p, 'receitas');
+  await p.evaluate(() => A.recipeForm());
+  await p.click('.fstep.on button:has-text("Próximo")');
+  ok(await p.isVisible('#rN'), 'sem nome não avança');
+  await p.fill('#rN', 'Peixe assado');
+  await p.click('#rPc button:has-text("Peixe")');
+  await p.click('.fstep.on button:has-text("Próximo")');
+  ok(await p.isVisible('#ibQ'), 'etapa de ingredientes');
+  eq(await p.getAttribute('#ibQ', 'inputmode'), 'decimal', 'teclado numérico');
+  await p.fill('#ibQ', '1,5'); await p.click('#ibUc button:has-text("kg")'); await p.fill('#ibN', 'tilápia'); await p.press('#ibN', 'Enter');
+  await p.click('#ibUc button:has-text("a gosto")'); await p.fill('#ibN', 'sal'); await p.click('.ingrow .btn');
+  eq(await p.inputValue('#rI'), '1,5 kg tilápia\nsal a gosto', 'linhas montadas');
+  eq(await p.textContent('#rIc'), '2', 'contador');
+  await p.click('.fstep.on button:has-text("Próximo")'); await p.fill('#rS', 'Tempere\nAsse');
+  await p.click('.fstep.on button:has-text("Próximo")'); await p.click('.fstep.on button:has-text("Salvar receita")');
+  const r = (await state(p)).recipes.at(-1);
+  eq(r.name, 'Peixe assado', 'salva'); eq(r.protein, 'Peixe', 'proteína pelos chips'); eq(r.ingredients[0].q, 1500, 'kg convertido'); eq(r.ingredients[1].q, null, 'a gosto');
 });
 
 await test('busca em tudo, comer em 1 toque e deslizar card', async () => {

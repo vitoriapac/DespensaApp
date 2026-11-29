@@ -20,7 +20,7 @@ function eatLot(id: string) {
   if (planned) Object.assign(planned, { status: 'done', lot: l.id, doneAt: Date.now() });
   else s.meals.push({ id: uid(), date: t, rid: l.rid, rname: rname(l.rid, l.rname), status: 'done', lot: l.id, doneAt: Date.now() });
   if (!s.days[t]) s.days[t] = { type: 'work' };
-  log('consume', l.rid, l.id, -1, planned ? '' : 'Avulso');
+  log('consume', l.rid, l.id, -1, planned ? '' : 'Pelo card');
   buzz(); close(); keep();
   commit(`Bom almoço! ${l.qty ? (l.qty === 1 ? 'Resta 1 deste lote.' : `Restam ${l.qty} deste lote.`) : 'Este lote acabou.'}`, true);
 }
@@ -51,6 +51,7 @@ function eatPick() {
 
 export const quickActions = {
   eatLot, thawLot, eatPick,
+  setOut(v: string) { const n = Math.round(+v); if (!(n > 0)) return; snap(); s.outPrice = n; keep(); commit('Preço atualizado'); },
   search: openSearch,
   gsearch: searchRun,
   /** Abre a receita a partir da busca (fecha a busca antes). */

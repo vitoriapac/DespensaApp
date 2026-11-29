@@ -49,6 +49,8 @@ export interface State {
   schedule: { p: string; start: string; months: number; wd: number[] } | null;
   /** Produções finalizadas, mais recentes no fim (até 20), para "Repetir produção". */
   prodHist: ProdRecord[];
+  /** Preço de uma refeição fora, para calcular a economia nos Relatórios. */
+  outPrice?: number;
   [extra: string]: any;
 }
 

@@ -3,7 +3,9 @@ import { A } from './registry';
 
 
 export const fixAttrs=h=>h.replace(/ style="/g,' data-st="').replace(/ on(click|change|input|keydown|submit)="/g,' data-on$1="');
-export function setHTML(el,h){el.innerHTML=fixAttrs(h);el.querySelectorAll('[data-st]').forEach(e=>{e.style.cssText=e.getAttribute('data-st')})}
+export function setHTML(el,h){el.innerHTML=fixAttrs(h);el.querySelectorAll('[data-st]').forEach(e=>{e.style.cssText=e.getAttribute('data-st')});
+  // Teclado numérico no celular em todos os campos de número.
+  el.querySelectorAll('input[type=number]:not([inputmode])').forEach(e=>{e.setAttribute('inputmode',e.getAttribute('step')&&e.getAttribute('step')!=='1'||!e.getAttribute('min')||e.getAttribute('min')==='0'?'decimal':'numeric')})}
 export function runH(code,el,ev){for(let st of code.split(';')){st=st.trim();if(!st)continue;
   const k=st.match(/^if\(event\.key==='(\w+)'\)(.*)$/);if(k){if(ev.key!==k[1])return;st=k[2].trim()}
   if(st==='event.stopPropagation()')continue;if(st==='event.preventDefault()'){ev.preventDefault();continue}

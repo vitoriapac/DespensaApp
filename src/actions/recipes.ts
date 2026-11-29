@@ -1,7 +1,7 @@
 // Ações das receitas: detalhe, edição, fotos, monte sua marmita.
 import { keep, render, ui } from '../app/router';
 import { setHTML } from '../core/dom';
-import { IC, P, ic, protIco } from '../core/icons';
+import { IC, P, PROTS, ic, pcol, protIco } from '../core/icons';
 import { A } from '../core/registry';
 import { $, esc, money, plural, uid } from '../core/utils';
 import { commit, photos, s, savePhotos, snap, toast } from '../data/store';
@@ -12,7 +12,8 @@ import { estCost, recipeCost } from '../domain/pantry';
 import { R, phys } from '../domain/stock';
 import { GAL, art, galSrc } from '../ui/art';
 import { setPhoto } from '../ui/photos';
-import { close, open, val } from '../ui/sheet';
+import { close, ingDatalist, open, val } from '../ui/sheet';
+import { buzz } from '../ui/effects';
 import { parseRecipeText } from '../domain/importer';
 import { nutrition } from '../domain/nutrition';
 
@@ -41,20 +42,48 @@ export const recipesActions={
   ui.prefill={name:x.name,protein:x.protein,category:'',desc:'',yield:x.yield,time:x.time||'',difficulty:'Fácil',cost:'',bestDays:60,ingredients:x.ingredients,steps:x.steps,sides:'',freeze:'',reheat:'',notes:'Importada',photo:''};
   A.recipeForm('');toast(`${plural(x.ingredients.length,'ingrediente','ingredientes')} e ${plural(x.steps.length,'passo','passos')} encontrados. Revise e salve.`)},
  recipeForm(id){const pre=!id&&ui.prefill?ui.prefill:null;ui.prefill=null;const r:any=R(id)||pre||{name:'',protein:'Frango',category:'',desc:'',yield:4,time:'',difficulty:'Fácil',cost:'',bestDays:60,ingredients:[],steps:[],sides:'',freeze:'',reheat:'',notes:''};
-  open(`<h2>${id?'Editar receita':'Nova receita'}</h2><label class="f" for="rN">Nome</label><input id="rN" value="${esc(r.name)}" required>
-  <div class="fields"><div><label class="f" for="rP">Proteína</label><select id="rP">${['Bovina','Frango','Peixe','Suína','Ovos','Vegetariana','Outra'].map(p=>`<option ${p===r.protein?'selected':''}>${p}</option>`).join('')}</select></div><div><label class="f" for="rC">Categoria</label><input id="rC" value="${esc(r.category)}" placeholder="Ex.: Massas"></div><div><label class="f" for="rD">Dificuldade</label><select id="rD">${['Fácil','Média','Difícil'].map(p=>`<option ${p===r.difficulty?'selected':''}>${p}</option>`).join('')}</select></div></div>
-  <div class="fields"><div><label class="f" for="rY">Rendimento</label><input id="rY" type="number" min="1" value="${r.yield}"></div><div><label class="f" for="rT">Tempo (min)</label><input id="rT" type="number" min="0" value="${r.time||''}"></div><div><label class="f" for="rCo">Custo manual (R$)</label><input id="rCo" type="number" step="0.01" min="0" value="${r.cost||''}"></div><div><label class="f" for="rB">Validade congelada (dias)</label><input id="rB" type="number" min="1" value="${r.bestDays||60}"></div></div>
-  <label class="f" for="rDs">Descrição</label><input id="rDs" value="${esc(r.desc)}">
-  <label class="f" for="rI">Ingredientes · um por linha: quantidade, unidade, ingrediente</label><textarea id="rI" placeholder="800 g frango&#10;1 kg batata&#10;2 un cebola">${esc(r.ingredients.map(ingLine).join('\n'))}</textarea>
-  <label class="f" for="rS">Modo de preparo · uma etapa por linha</label><textarea id="rS">${esc(r.steps.join('\n'))}</textarea>
-  <label class="f" for="rSd">Acompanhamentos</label><input id="rSd" value="${esc(r.sides)}"><label class="f" for="rF">Congelamento</label><input id="rF" value="${esc(r.freeze)}"><label class="f" for="rR">Reaquecimento</label><input id="rR" value="${esc(r.reheat)}"><label class="f" for="rNo">Observações</label><input id="rNo" value="${esc(r.notes)}">
+  const anySave=!!(id||pre);const ST=['Dados','Ingredientes','Preparo','Foto e validade'];
+  const nav=(i)=>`<div class="fnav">${i>0?`<button type="button" class="btn ghost" onclick="A.rStep(${i-1})">${ic('left')} Voltar</button>`:'<span></span>'}${i<3?`<button type="button" class="btn ${anySave?'alt':''}" onclick="A.rStep(${i+1})">Próximo ${ic('right')}</button>`:''}${i===3||anySave?`<button class="btn" onclick="A.saveRecipe('${id||''}')">Salvar receita</button>`:''}</div>`;
+  open(`<h2>${id?'Editar receita':pre?'Revisar receita importada':'Nova receita'}</h2>
+  <div class="fsteps" role="tablist">${ST.map((x,i)=>`<button type="button" role="tab" class="${i?'':'on'}" onclick="A.rStep(${i})"><i>${i+1}</i><span>${x}</span></button>`).join('')}</div>
+  <section class="fstep on" data-step="0">
+  <label class="f" for="rN">Nome</label><input id="rN" value="${esc(r.name)}" required placeholder="Ex.: Frango ao curry com arroz">
+  <label class="f">Proteína</label><input type="hidden" id="rP" value="${esc(r.protein||'Outra')}"><div class="chips wrap" id="rPc">${PROTS.map(p=>`<button type="button" class="chip ichip ${p===(r.protein||'Outra')?'on':''}" style="--pc:${pcol(p)}" onclick="A.rProt(this,'${p}')">${protIco(p,'sm')}${p}</button>`).join('')}</div>
+  <div class="fields"><div><label class="f" for="rC">Categoria</label><input id="rC" value="${esc(r.category)}" placeholder="Ex.: Massas" list="catNames"></div><div><label class="f" for="rD">Dificuldade</label><select id="rD">${['Fácil','Média','Difícil'].map(p=>`<option ${p===r.difficulty?'selected':''}>${p}</option>`).join('')}</select></div></div>
+  <datalist id="catNames">${[...new Set(s.recipes.map(x=>x.category).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+  <div class="fields"><div><label class="f" for="rY">Rendimento (porções)</label><input id="rY" type="number" min="1" value="${r.yield}"></div><div><label class="f" for="rT">Tempo (min)</label><input id="rT" type="number" min="0" value="${r.time||''}"></div></div>
+  <label class="f" for="rDs">Descrição</label><input id="rDs" value="${esc(r.desc)}" placeholder="Opcional">
+  ${nav(0)}</section>
+  <section class="fstep" data-step="1">
+  <div class="ingb"><label class="f" for="ibN">Adicionar ingrediente</label>
+   <div class="ingrow"><input id="ibQ" inputmode="decimal" autocomplete="off" placeholder="Qtd." aria-label="Quantidade"><input id="ibN" list="ingNames" placeholder="Ingrediente" autocomplete="off" aria-label="Ingrediente" onkeydown="if(event.key==='Enter')A.ingAdd()"><button type="button" class="btn" onclick="A.ingAdd()" aria-label="Adicionar ingrediente">${ic('plus')}</button></div>
+   <input type="hidden" id="ibU" value="g"><div class="chips uchips" id="ibUc">${['g','kg','ml','l','un','xícara','colher','colher (chá)','dente','lata','pitada','a gosto'].map(u=>`<button type="button" class="chip ${u==='g'?'on':''}" onclick="A.ingUnit(this,'${u}')">${u}</button>`).join('')}</div>
+   ${ingDatalist()}</div>
+  <label class="f" for="rI">Lista · <span id="rIc">${r.ingredients.length}</span> ingredientes <span class="muted" style="font-weight:500">(um por linha, pode editar)</span></label><textarea id="rI" placeholder="800 g frango&#10;1 kg batata&#10;2 un cebola" oninput="A.ingCount()">${esc(r.ingredients.map(ingLine).join('\n'))}</textarea>
+  ${nav(1)}</section>
+  <section class="fstep" data-step="2">
+  <label class="f" for="rS">Modo de preparo · uma etapa por linha</label><textarea id="rS" style="min-height:200px">${esc(r.steps.join('\n'))}</textarea>
+  <label class="f" for="rSd">Acompanhamentos</label><input id="rSd" value="${esc(r.sides)}">
+  ${nav(2)}</section>
+  <section class="fstep" data-step="3">
+  <div class="fields"><div><label class="f" for="rB">Validade congelada (dias)</label><input id="rB" type="number" min="1" value="${r.bestDays||60}"></div><div><label class="f" for="rCo">Custo manual (R$)</label><input id="rCo" type="number" step="0.01" min="0" value="${r.cost||''}"></div></div>
+  <label class="f" for="rF">Congelamento</label><input id="rF" value="${esc(r.freeze)}"><label class="f" for="rR">Reaquecimento</label><input id="rR" value="${esc(r.reheat)}"><label class="f" for="rNo">Observações</label><input id="rNo" value="${esc(r.notes)}">
   <label class="f">Foto do prato</label><input type="hidden" id="rPhoto" value="${id&&photos[id]?'__own':esc(r.photo||'')}">
   <div class="pgrid">${id&&photos[id]?`<button type="button" class="ptile ${'on'}" data-k="__own" onclick="A.pickPhoto('__own')"><img src="${esc(photos[id])}" alt="Sua foto"><span>Sua foto</span></button>`:''}<button type="button" class="ptile pfile" data-k="__file" onclick="A.pickPhoto('__file')" hidden><img alt="Foto escolhida"><span>Nova foto</span></button>
    ${GAL.map(([k,n])=>`<button type="button" class="ptile ${!(id&&photos[id])&&r.photo===k?'on':''}" data-k="${k}" onclick="A.pickPhoto('${k}')"><img src="${galSrc(k)}" alt="${esc(n)}"><span>${esc(n)}</span></button>`).join('')}
    <button type="button" class="ptile ill ${!(id&&photos[id])&&!r.photo?'on':''}" data-k="" onclick="A.pickPhoto('')">${art({...r,id:'__ill'+(r.id||''),photo:'',name:r.name||'nova',ingredients:r.ingredients||[]})}<span>Ilustração</span></button></div>
   <div class="row" style="margin-top:10px"><label class="btn alt sm">${ic('camera')} Tirar foto<input type="file" accept="image/*" capture="environment" hidden id="rCam" onchange="A.recPh(this)"></label><label class="btn ghost sm">${ic('ul')} Escolher do aparelho<input type="file" accept="image/*" hidden id="rPh" onchange="A.recPh(this)"></label></div>
-  <div class="acts" style="margin-top:18px"><button class="btn" onclick="A.saveRecipe('${id||''}')">Salvar receita</button></div>`);
+  ${nav(3)}</section>`,'wide');
   ui.recFile=null},
+ rStep(i){if(i>0&&!val('rN').trim()){A.rStep(0);toast('Dê um nome à receita');$('#rN')?.focus();return}
+  document.querySelectorAll('.fstep').forEach((e,k)=>e.classList.toggle('on',k===i));document.querySelectorAll('.fsteps button').forEach((e,k)=>{e.classList.toggle('on',k===i);e.classList.toggle('done',k<i)});
+  $('.panel')?.scrollTo({top:0,behavior:'smooth'});if(i===1&&innerWidth>=900)setTimeout(()=>$('#ibQ')?.focus(),50)},
+ rProt(el,p){$('#rP').value=p;el.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===el))},
+ ingUnit(el,u){$('#ibU').value=u;el.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===el));if(u==='a gosto')$('#ibQ').value='';$('#ibN')?.focus()},
+ ingAdd(){const n=val('ibN').trim();if(!n)return $('#ibN')?.focus();const q=val('ibQ').trim().replace('.',','),u=val('ibU');
+  const line=u==='a gosto'?n+' a gosto':q?`${q} ${u} ${n}`:n;const ta=$('#rI');ta.value=(ta.value.trim()?ta.value.replace(/\s+$/,'')+'\n':'')+line;
+  $('#ibN').value='';$('#ibQ').value='';A.ingCount();buzz(8);$('#ibQ')?.focus();ta.scrollTop=ta.scrollHeight},
+ ingCount(){const e=$('#rIc');if(e)e.textContent=String(val('rI').split('\n').filter(x=>x.trim()).length)},
  async saveRecipe(id){const name=val('rN').trim();if(!name)return toast('Dê um nome à receita');const ings=val('rI').split('\n').map(parseIng).filter(Boolean);
   const data={name,protein:val('rP'),category:val('rC'),difficulty:val('rD'),yield:Math.max(1,+val('rY')||4),time:+val('rT')||0,cost:+val('rCo')||0,bestDays:Math.max(1,+val('rB')||60),desc:val('rDs'),ingredients:ings,steps:val('rS').split('\n').map(x=>x.trim()).filter(Boolean),sides:val('rSd'),freeze:val('rF'),reheat:val('rR'),notes:val('rNo')};
   const pk=val('rPhoto'),file=pk==='__file'?ui.recFile:null;snap();let r=R(id);if(r)Object.assign(r,data);else{r={id:'r'+uid(),fav:false,rating:0,archived:false,...data};s.recipes.push(r)}
