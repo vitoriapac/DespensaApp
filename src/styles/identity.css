@@ -78,7 +78,7 @@ input,select,textarea{border-radius:var(--r-md)}
 .gsbar{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:4px 44px 12px 2px}
 .gsbar input{border:0;background:none;padding:6px 0;font-size:18px;min-height:40px}
 .gsbar input:focus{outline:none}
-kbd{font:600 11px Figtree,sans-serif;padding:2px 6px;border-radius:6px;border:1px solid var(--line);color:var(--muted);background:var(--surface2)}
+kbd{font:600 11px Outfit,system-ui,sans-serif;padding:2px 6px;border-radius:6px;border:1px solid var(--line);color:var(--muted);background:var(--surface2)}
 .gres{max-height:min(60vh,520px);overflow:auto;padding:6px 0}
 .gsh{font-size:var(--fs-xs);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:12px 6px 4px}
 .gsi{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;padding:8px 6px;border-radius:var(--r-md);min-height:48px}
@@ -120,19 +120,19 @@ kbd{font:600 11px Figtree,sans-serif;padding:2px 6px;border-radius:6px;border:1p
 .hsave .eyebrow{color:#f3dcc4}.hsave .fig{color:#9fd4ab;margin:4px 0}.hsave p{color:#dfe7da}
 .inl{display:inline-flex;align-items:center;gap:4px;font-weight:700}
 .inl input{width:64px;min-height:30px;padding:2px 6px;border-radius:8px;background:rgb(255 255 255/.1);border-color:rgb(255 255 255/.25);color:#fff;font-size:14px}
-.hln{display:block;font:650 18px/1.2 Fraunces,Georgia,serif}
+.hln{display:block;font:650 18px/1.2 Outfit,system-ui,sans-serif}
 .hlc .thumb{width:64px}
 .hico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--okBg);color:var(--ok);flex:none}.hico .i{width:26px;height:26px}
 .chart{width:100%;height:auto;display:block;overflow:visible}
 .chart .cg{stroke:var(--line);stroke-width:1}
-.chart .cx{font:600 11px Figtree,sans-serif;fill:var(--muted);text-anchor:middle}
-.chart .cv{font:700 11px Figtree,sans-serif;fill:var(--ink);text-anchor:middle}
+.chart .cx{font:600 11px Outfit,system-ui,sans-serif;fill:var(--muted);text-anchor:middle}
+.chart .cv{font:700 11px Outfit,system-ui,sans-serif;fill:var(--ink);text-anchor:middle}
 .chart .cb:hover path,.chart .cb:hover rect:not([fill=transparent]){opacity:.82}
 .clegend{display:flex;gap:14px;font-size:13px;color:var(--muted);margin-top:6px}
 .clegend span{display:inline-flex;align-items:center;gap:6px}.clegend i{width:10px;height:10px;border-radius:3px}
 .donut{display:grid;grid-template-columns:140px minmax(0,1fr);gap:var(--sp-4);align-items:center}
 .dring{position:relative}.dring svg{width:140px;height:140px;display:block}
-.dc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.dc b{font:650 30px/1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums}.dc span{font-size:12px;color:var(--muted)}
+.dc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.dc b{font:650 30px/1 Outfit,system-ui,sans-serif;font-variant-numeric:tabular-nums}.dc span{font-size:12px;color:var(--muted)}
 .dleg{display:grid;gap:8px;font-size:14px}.dleg i{width:10px;height:10px;border-radius:50%;flex:none}.dleg .cico{width:20px;height:20px}
 @media(max-width:380px){.donut{grid-template-columns:1fr;justify-items:center}.dleg{width:100%}}
 .ctable{margin-top:8px;font-size:13px}.ctable summary{color:var(--muted);cursor:pointer}
@@ -149,7 +149,7 @@ kbd{font:600 11px Figtree,sans-serif;padding:2px 6px;border-radius:6px;border:1p
 .lot{cursor:default}@media(min-width:1200px){.lot{cursor:pointer}}
 .pfacts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
 .pfacts div{background:var(--surface2);border-radius:var(--r-md);padding:10px;text-align:center}
-.pfacts b{display:block;font:650 26px/1 Fraunces,Georgia,serif}.pfacts span{font-size:12px;color:var(--muted)}
+.pfacts b{display:block;font:650 26px/1 Outfit,system-ui,sans-serif}.pfacts span{font-size:12px;color:var(--muted)}
 .sidekeys{margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:8px 12px;border:0;border-radius:12px;background:none;color:#c9d5c4;font-size:13px;font-weight:600;text-align:left}
 .sidekeys:hover{background:rgb(255 255 255/.07)}.sidekeys kbd{background:rgb(255 255 255/.08);border-color:rgb(255 255 255/.18);color:#c9d5c4}
 .keys .li{align-items:center}.kk{min-width:130px;display:flex;gap:4px;flex-wrap:wrap}

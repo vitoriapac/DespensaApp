@@ -30,7 +30,7 @@ input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px so
 textarea{min-height:120px;resize:vertical}
 input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--btn)}
 .fields{display:grid;gap:0 12px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
-.fig{font:650 clamp(28px,6vw,38px)/1 Fraunces,Georgia,serif;color:var(--moss);font-variant-numeric:tabular-nums}
+.fig{font:650 clamp(28px,6vw,38px)/1 Outfit,system-ui,sans-serif;color:var(--moss);font-variant-numeric:tabular-nums}
 .figs{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(9em,1fr))}
 .figs .card{padding:14px}
 .figs small{display:block;color:var(--muted);font-size:13px;font-weight:600;margin-bottom:6px}

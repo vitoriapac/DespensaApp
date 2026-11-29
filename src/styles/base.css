@@ -15,9 +15,9 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:650;letter-spacing:-.015em;line-height:1.1;margin:0}
-h1{font-size:clamp(28px,5vw,40px)}h2{font-size:22px}h3{font-size:17px;font-family:Figtree,sans-serif;font-weight:700;letter-spacing:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;font-weight:650;letter-spacing:-.015em;line-height:1.1;margin:0}
+h1{font-size:clamp(28px,5vw,40px)}h2{font-size:22px}h3{font-size:17px;font-family:Outfit,system-ui,sans-serif;font-weight:700;letter-spacing:0}
 p{margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -27,8 +27,8 @@ button{cursor:pointer}
 .app{min-height:100vh}
 .side{display:none}
 .top{background:var(--deep);color:#f6f3eb;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:20}
-.top .brand{font:650 22px Fraunces,Georgia,serif;flex:1}
-.top .brand small{display:block;font:500 12px Figtree,sans-serif;color:#c9d5c4}
+.top .brand{font:650 22px Outfit,system-ui,sans-serif;flex:1}
+.top .brand small{display:block;font:500 12px Outfit,system-ui,sans-serif;color:#c9d5c4}
 .iconbtn{width:44px;height:44px;border-radius:12px;border:0;display:grid;place-items:center;background:transparent;color:inherit}
 .top .iconbtn{background:rgb(255 255 255/.1)}
 .sync{font-size:12px;display:inline-flex;align-items:center;gap:6px;color:#c9d5c4}
@@ -42,7 +42,7 @@ main{padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px));max-width:11
 @media(min-width:900px){
 .app{display:grid;grid-template-columns:250px minmax(0,1fr)}
 .side{display:flex;flex-direction:column;gap:4px;background:var(--deep);color:#f6f3eb;padding:28px 16px;position:sticky;top:0;height:100vh;z-index:40}
-.side .brand{font:650 30px Fraunces,Georgia,serif;padding:0 10px}
+.side .brand{font:650 30px Outfit,system-ui,sans-serif;padding:0 10px}
 .side .slogan{color:#c9d5c4;font-size:14px;padding:0 10px 22px}
 .side a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:#dfe7da;text-decoration:none;font-weight:600}
 .side a:hover{background:rgb(255 255 255/.07)}

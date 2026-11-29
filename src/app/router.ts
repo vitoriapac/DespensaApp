@@ -21,9 +21,10 @@ export function route(){let h=(location.hash||'#inicio').slice(1);if(h==='compra
 addEventListener('hashchange',route);
 export function navs(){setTimeout(applyTheme,0);const cur=ui.view==='cozinhar'&&ui.ck==='compras'?'compras':ui.view==='cozinhar'&&ui.ck==='casa'?'ingredientes':ui.view;
   const pend=s.shopping.items.filter(i=>!i.done&&!i.have).length;
-  setHTML($('#sidenav'),`<button class="btn warn sideadd" onclick="A.quick()">${ic('plus')} Adicionar</button><button class="sidesearch" onclick="A.search()">${ic('search')}<span class="grow">Buscar</span><kbd>Ctrl K</kbd></button>`+NAV.map(([k,l,i])=>`<a href="#${k}" class="${cur===k?'on':''}">${ic(i)}<span class="grow">${l}</span>${k==='compras'&&pend?`<span class="nb2">${pend}</span>`:''}</a>`).join('')+`<button class="sidekeys" onclick="A.keys()">Atalhos de teclado <kbd>?</kbd></button>`);
-  const TB=[['inicio','Início','home'],['congelador','Congelador','snow'],['agenda','Agenda','cal'],null,['receitas','Receitas','book'],['compras','Compras','cart']];
-  setHTML($('#tabs'),TB.map(x=>{if(!x)return`<button class="tabfab" onclick="A.quick()" aria-label="Adicionar">${ic('plus')}</button>`;const[k,l,i]=x;const on=k==='compras'?ui.view==='cozinhar':ui.view===k;
+  const G=[['Dia a dia',['inicio','congelador','agenda']],['Cozinha',['cozinhar','receitas','compras','ingredientes']],['Acompanhar',['relatorios']]];
+  setHTML($('#sidenav'),G.map(([g,ks])=>`<div class="ngroup">${g}</div>`+(ks as string[]).map(k=>{const[,l,i]=NAV.find(n=>n[0]===k);return`<a href="#${k}" class="${cur===k?'on':''}">${ic(i)}<span class="grow">${l}</span>${k==='compras'&&pend?`<span class="nb2">${pend}</span>`:''}</a>`}).join('')).join('')+`<button class="sidekeys" onclick="A.keys()">Atalhos de teclado <kbd>?</kbd></button>`);
+  const TB=[['inicio','Início','home'],['congelador','Congelador','snow'],['agenda','Agenda','cal'],['receitas','Receitas','book'],['compras','Compras','cart']];
+  setHTML($('#tabs'),`<button class="tabfab" onclick="A.quick()" aria-label="Adicionar">${ic('plus')}</button>`+TB.map(x=>{const[k,l,i]=x;const on=k==='compras'?ui.view==='cozinhar':ui.view===k;
    return`<a href="#${k}" class="${on?'on':''}">${ic(i)}${k==='compras'&&pend?`<span class="nb">${pend}</span>`:''}<span class="tl2">${k==='compras'&&ui.view==='cozinhar'&&ui.ck!=='compras'?'Cozinhar':l}</span></a>`}).join(''))}
 
 /* ---------- render ---------- */

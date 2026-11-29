@@ -9,10 +9,10 @@ h3.ch{display:flex;align-items:center;gap:10px}
 .ptag{padding-left:4px;gap:4px}
 .hero h1{font-size:clamp(24px,4.5vw,34px)}
 .ringrow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin-top:14px;max-width:520px}
-.rs{text-align:center}.rs b{display:block;font:650 30px/1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums}.rs span{font-size:13px;color:#c9d5c4;display:inline-flex;align-items:center;gap:6px;margin-top:4px}
+.rs{text-align:center}.rs b{display:block;font:650 30px/1 Outfit,system-ui,sans-serif;font-variant-numeric:tabular-nums}.rs span{font-size:13px;color:#c9d5c4;display:inline-flex;align-items:center;gap:6px;margin-top:4px}
 .rs i{width:10px;height:10px;border-radius:50%;display:inline-block}.lf{background:#9fd4ab}.lr{background:#e4b96b}
 .ringbox{position:relative;width:min(44vw,176px);aspect-ratio:1}.ring{width:100%;height:100%;display:block}
-.rc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.rc b{font:650 clamp(38px,9vw,50px)/1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums}.rc span{font-size:12px;color:#c9d5c4;max-width:96px;line-height:1.25;margin:4px auto 0}
+.rc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.rc b{font:650 clamp(38px,9vw,50px)/1 Outfit,system-ui,sans-serif;font-variant-numeric:tabular-nums}.rc span{font-size:12px;color:#c9d5c4;max-width:96px;line-height:1.25;margin:4px auto 0}
 .rfoot{color:#c9d5c4;font-size:14px;margin-top:10px;max-width:520px;text-align:center}
 .today2{position:relative;z-index:1;margin-top:-52px;display:grid;gap:12px;grid-template-areas:'t' 'm' 'a'}
 .tcard{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgb(20 40 30/.14)}
@@ -23,7 +23,7 @@ h3.ch{display:flex;align-items:center;gap:10px}
 .tact{padding:14px 16px 16px}.btn.big{min-height:52px;padding:12px 20px;font-size:17px;flex:1 1 220px}
 .tmrow{display:flex;align-items:center;gap:12px;padding:12px}.tmrow .t b{display:block}
 @media(min-width:900px){.hero{padding-bottom:90px}.ringrow{margin-top:18px}.today2{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-areas:'t m' 't a';grid-template-rows:auto 1fr;align-items:start;margin-top:-70px}.avcard .acard{flex-basis:88%}.ringrow,.rfoot{max-width:560px}}
-.count{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:12px;background:var(--terraBg);color:var(--terra);font:700 13px Figtree,sans-serif;vertical-align:middle;padding:0 6px}
+.count{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:12px;background:var(--terraBg);color:var(--terra);font:700 13px Outfit,system-ui,sans-serif;vertical-align:middle;padding:0 6px}
 .carousel{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:2px}.carousel::-webkit-scrollbar{display:none}
 .acard{flex:0 0 min(84%,300px);scroll-snap-align:start;display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:16px;background:var(--amberBg);min-height:150px}
 .acard.warn{background:var(--terraBg)}.acard .btn{align-self:flex-start}.acard .i{color:var(--terra)}
@@ -82,7 +82,7 @@ details summary{cursor:pointer;font-weight:700;padding:6px 0}
 .lbl::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:10px 0 0 10px;background:var(--c,#315a43)}
 .lbl b{display:block;font-size:15px;line-height:1.2;margin-bottom:4px}
 .tl{display:flex;gap:14px;padding:12px 0;border-top:1px solid var(--line)}.tl:first-of-type{border-top:0}
-.tt{font:650 22px/1.1 Fraunces,Georgia,serif;min-width:64px;color:var(--moss);font-variant-numeric:tabular-nums}
+.tt{font:650 22px/1.1 Outfit,system-ui,sans-serif;min-width:64px;color:var(--moss);font-variant-numeric:tabular-nums}
 .tl.done{opacity:.55}
 .timers{position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:27;display:grid;gap:6px}
 .timers[hidden]{display:none}
@@ -94,5 +94,5 @@ details summary{cursor:pointer;font-weight:700;padding:6px 0}
 .note{font-size:13px;color:var(--muted)}
 .nutri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 6px}
 .nutri>div{background:var(--surface2);border-radius:12px;padding:10px;text-align:center}
-.nutri b{display:block;font:650 20px/1.1 Fraunces,Georgia,serif;color:var(--moss);font-variant-numeric:tabular-nums}
+.nutri b{display:block;font:650 20px/1.1 Outfit,system-ui,sans-serif;color:var(--moss);font-variant-numeric:tabular-nums}
 .nutri span{font-size:12px;color:var(--muted)}

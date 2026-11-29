@@ -7,7 +7,7 @@ import { s } from '../data/store';
 import { fmtQ } from '../domain/ingredients';
 import { expDays } from '../domain/pantry';
 import { R, TYPES, active, bestBadge, dayType, forecast, mealsOn, rname, shortSet, totPhys, totRes } from '../domain/stock';
-import { art, lotArt } from '../ui/art';
+import { art, lotArt, photoSrc } from '../ui/art';
 import { emptyx } from '../ui/empty';
 import { swipeWrap } from '../ui/swipe';
 
@@ -30,8 +30,8 @@ export function vHome(){const t=today(),tm=add(t,1),tt=dayType(t);const mt=meals
   const meal0=mt[0],r0=meal0&&R(meal0.rid);
   const title=mt.length?mt.map(m=>esc(rname(m.rid,m.rname))).join(' + '):tt==='work'?'Nenhuma marmita planejada':tt?TYPES[tt]+' hoje':'Dia livre';
   const act=meal0?(meal0.status==='done'?`<span class="tag ok">${ic('check')} Consumida hoje</span><button class="btn sm ghost" onclick="A.unconsume('${meal0.id}')">${ic('undo')} Desfazer</button>`
-    :`<button class="btn warn big" onclick="A.eat('${meal0.id}')">${ic('check')} Comi esta marmita</button><button class="btn ghost" onclick="A.day('${t}')">Trocar</button>`)
-    :P-Rv>0?`<button class="btn warn big" onclick="A.eatPick()">${ic('check')} Comi uma do congelador</button><button class="btn ghost" onclick="A.day('${t}')">${ic('plus')} Planejar</button>`
+    :`<button class="btn big" onclick="A.eat('${meal0.id}')">${ic('check')} Comi esta marmita</button><button class="btn ghost" onclick="A.day('${t}')">Trocar</button>`)
+    :P-Rv>0?`<button class="btn big" onclick="A.eatPick()">${ic('check')} Comi uma do congelador</button><button class="btn ghost" onclick="A.day('${t}')">${ic('plus')} Planejar</button>`
     :`<button class="btn" onclick="A.day('${t}')">${ic('plus')} ${tt==='work'?'Escolher marmita':'Planejar'}</button>`;
   const heroArt=r0?art(r0):`<div class="art empty">${ic(tt==='work'?'alert':'cal')}</div>`;
   const tmTxt=mtm.length?`<b>Descongele hoje à noite</b><span class="small muted">${mtm.map(m=>esc(rname(m.rid,m.rname))).join(' + ')}</span>`:`<b>Amanhã: ${dayType(tm)==='work'?'sem marmita planejada':dayType(tm)?esc(TYPES[dayType(tm)]):'nada planejado'}</b><span class="small muted">${esc(cap(fdw(tm)))}</span>`;
@@ -55,9 +55,20 @@ export function vHome(){const t=today(),tm=add(t,1),tt=dayType(t);const mt=meals
      :`<p class="small muted" style="margin:6px 0 10px">Nada pendente na lista.</p><div class="acts"><button class="btn sm alt" onclick="A.qa('item')">${ic('plus')} Adicionar item</button><button class="btn sm ghost" onclick="A.go('cozinhar')">Gerar pelo plano</button></div>`}</div>`};
   homeCols=innerWidth>=1500?3:innerWidth>=900?2:1;
   const L=homeCols===3?[['t','w'],['m','a','s'],['p','c']]:homeCols===2?[['t','w','p'],['m','a','c','s']]:[['t','m','a','w','p','c','s']];
-  return`<section class="hero"><div class="date">${esc(cap(fd(t,{weekday:'long',day:'numeric',month:'long'})))}</div><h1>Sua despensa hoje</h1>
-   <div class="ringrow"><div class="rs"><b>${P-Rv}</b><span><i class="lf"></i>livres</span></div>
-    <div class="ringbox">${ring(Math.max(0,P-Rv),Rv)}<div class="rc"><b>${F?F.days:P}</b><span>${F?'dias de trabalho cobertos':'no congelador'}</span></div></div>
-    <div class="rs"><b>${Rv}</b><span><i class="lr"></i>reservadas</span></div></div>
-   <p class="rfoot">${plural(P,'marmita','marmitas')} no congelador${F&&F.last?' · dura até '+esc(fdw(F.last)):''}</p></section>
+  const h=new Date().getHours(),hi=h<5?'Boa noite!':h<12?'Bom dia!':h<18?'Boa tarde!':'Boa noite!';
+  const hr=r0||R(s.lots.filter(l=>l.qty>0).sort((a,b)=>a.best.localeCompare(b.best))[0]?.rid)||s.recipes.find(r=>photoSrc(r));const hp=hr&&photoSrc(hr);
+  const sub=mt.length?(meal0.status==='done'?`Almoço de hoje registrado. ${mtm.length?'Amanhã já está separado.':''}`:`Hoje tem ${esc(rname(meal0.rid,meal0.rname)).toLowerCase()}.`):P?`${plural(P,'marmita','marmitas')} esperando no congelador.`:'O congelador está vazio. Bom momento para planejar uma produção.';
+  const kring=(v,max)=>{const r=24,C=2*Math.PI*r,f=max?Math.min(1,v/max):0;return`<svg viewBox="0 0 56 56" class="kring" aria-hidden="true"><circle cx="28" cy="28" r="${r}" fill="none" stroke="var(--track)" stroke-width="4"/>${f?`<circle cx="28" cy="28" r="${r}" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(f*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 28 28)"/>`:''}</svg>`};
+  const wk5=[...Array(14)].map((_,i)=>add(t,i)).filter(k=>dayType(k)==='work').length;
+  const kpi=(go,ico,ringv,ringmax,label,val,foot)=>`<button class="kpi" onclick="A.go('${go}')"><span class="kr">${kring(ringv,ringmax)}${ic(ico)}</span><span class="kt"><small>${label}</small><strong class="num">${val}</strong><em>${foot}</em></span></button>`;
+  return`<section class="hero2"><div class="hero2-banner">${hp?`<div class="hero2-art"><img class="hero2-img" src="${esc(hp)}" alt=""><div class="hero2-grad"></div></div>`:''}
+   <span class="hero2-clock num" id="clock">${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</span>
+   <div class="hero2-body"><span class="crumb">Despensa / Início · ${esc(fd(t,{weekday:'long',day:'numeric',month:'long'}))}</span><h1>${hi}</h1><p class="hsub">${sub}</p>
+    <div class="hero2-qa">${meal0&&meal0.status!=='done'?`<button class="btn sm" onclick="A.eat('${meal0.id}')">${ic('check')} Comi a de hoje</button>`:P-Rv>0?`<button class="btn sm" onclick="A.eatPick()">${ic('check')} Comi uma</button>`:''}<button class="btn sm ${meal0&&meal0.status!=='done'||P-Rv>0?'ghost':''}" onclick="A.lotForm()">${ic('plus')} Lote</button><button class="btn sm ghost" onclick="A.qa('item')">${ic('plus')} Compra</button><button class="btn sm ghost" onclick="A.go('cozinhar')">${ic('chef')} Produção</button></div></div></div>
+   <div class="kpis">
+    ${kpi('congelador','snow',P-Rv,P,'No congelador',P,`${P-Rv} livres · ${Rv} reservadas`)}
+    ${kpi('agenda','cal',F?Math.min(F.days,wk5):0,wk5||1,'Dias cobertos',F?F.days:'—',F&&F.last?'até '+esc(fdw(F.last)):'cadastre sua escala')}
+    ${kpi('cozinhar','chef',0,1,'Próxima produção',F&&F.next?esc(cap(fd(F.next,{weekday:'short',day:'numeric'}))):'—',F&&F.next?'antes de acabar o estoque':'estoque em dia')}
+    ${kpi('compras','cart',0,1,'Compras',pend.length,pend.length?(pend.length===1?'item pendente':'itens pendentes'):'nada pendente')}
+   </div></section>
   <div class="hcols n${L.length}">${L.map(col=>`<div class="hcol">${col.map(k=>B[k]).join('')}</div>`).join('')}</div>`}

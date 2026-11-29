@@ -3,28 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#243c30">
+<meta name="theme-color" content="#eef3ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#181d1a" media="(prefers-color-scheme: dark)">
 <title>Despensa</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css">
 <script defer src="app.js"></script>
 </head>
 <body>
 <div class="app">
   <aside class="side" aria-label="Navegação">
-    <div class="brand">Despensa.</div>
+    <div class="brand">despensa<i>.</i></div>
     <div class="slogan">Comida de verdade, rotina mais leve.</div>
     <nav id="sidenav"></nav>
-    <div class="foot"><button class="themebtn" id="thBtn2" data-onclick="A.theme()" aria-label="Trocar tema"></button><span class="sync" id="sync2">Salvo neste aparelho</span></div>
+    <div class="foot"><span class="sync" id="sync2">Salvo neste aparelho</span><button class="themebtn" id="thBtn2" data-onclick="A.theme()" aria-label="Trocar tema"></button></div>
   </aside>
-  <div>
+  <div class="content">
     <header class="top">
-      <div class="brand">Despensa.<small><span class="sync" id="sync1">Salvo neste aparelho</span></small></div>
-      <button class="iconbtn" data-onclick="A.search()" aria-label="Buscar"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3"/></svg></button>
+            <button class="searchpill" data-onclick="A.search()" aria-label="Buscar em tudo"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3"/></svg><span class="grow">Buscar em tudo…</span><kbd class="desk">Ctrl K</kbd></button>
+      <span class="syncdot mob" title="Sincronização"><span class="sync" id="sync1">Salvo neste aparelho</span></span>
       <button class="iconbtn" id="thBtn" data-onclick="A.theme()" aria-label="Trocar tema"></button>
-      <a class="iconbtn" href="#relatorios" aria-label="Relatórios e backup"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M8 16v-5M13 16V8M18 16v-9"/></svg></a>
+      <a class="iconbtn mob" href="#relatorios" aria-label="Relatórios e backup"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M8 16v-5M13 16V8M18 16v-9"/></svg></a>
+      <button class="iconbtn acc desk" data-onclick="A.quick()" aria-label="Adicionar"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
     </header>
     <main id="view"></main>
   </div>

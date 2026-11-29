@@ -8,7 +8,7 @@ import { extname, join, normalize } from 'node:path';
 
 const DIST = new URL('../dist/', import.meta.url).pathname;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.map': 'application/json' };
-const CSP = "default-src 'none'; script-src 'self' https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src https://fonts.gstatic.com; connect-src 'self'; manifest-src 'self'";
+const CSP = "default-src 'none'; script-src 'self' https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'";
 
 // Servidor estático. Com ?csp=1 a página vem com uma política de segurança rígida (sem scripts/estilos inline),
 // como a da página publicada no Claude.
@@ -70,9 +70,10 @@ console.log('Despensa · testes');
 
 await test('todas as telas abrem sem erro, inclusive com política de segurança rígida', async () => {
   const p = await page({ query: '?csp=1' });
-  for (const [h, title] of [['inicio', 'Sua despensa hoje'], ['congelador', 'Congelador'], ['agenda', 'Agenda'], ['cozinhar', 'Cozinhar'], ['compras', 'Compras'], ['ingredientes', 'Ingredientes em casa'], ['receitas', 'Receitas'], ['relatorios', 'Relatórios']]) {
+  for (const [h, title] of [['inicio', /^(Bom dia|Boa tarde|Boa noite)!$/], ['congelador', 'Congelador'], ['agenda', 'Agenda'], ['cozinhar', 'Cozinhar'], ['compras', 'Compras'], ['ingredientes', 'Ingredientes em casa'], ['receitas', 'Receitas'], ['relatorios', 'Relatórios']]) {
     await go(p, h);
-    eq((await p.textContent('h1')).trim(), title, `título de #${h}`);
+    const h1 = (await p.textContent('h1')).trim();
+    if (title instanceof RegExp) ok(title.test(h1), `título de #${h}: ${h1}`); else eq(h1, title, `título de #${h}`);
   }
   await p.click('.tabs .tabfab');
   ok(await p.isVisible('text=Registrar lote'), 'menu + não abriu (eventos bloqueados?)');
@@ -169,7 +170,7 @@ await test('sincronização mescla alterações feitas em dois aparelhos', async
 });
 
 await test('layout não estoura a largura em celular pequeno e tem 2 e 3 colunas no computador', async () => {
-  for (const [w, cols] of [[360, 1], [1280, 2], [1680, 3]]) {
+  for (const [w, cols] of [[360, 1], [390, 1], [1280, 2], [1680, 3]]) {
     const p = await page({ viewport: { width: w, height: 900 } });
     eq(await p.locator('.hcol').count(), cols, `colunas em ${w}px`);
     for (const h of ['inicio', 'congelador', 'agenda', 'compras', 'receitas']) {
@@ -305,7 +306,7 @@ await test('computador: 2 painéis, atalhos e arrastar na agenda', async () => {
   ok(src, 'há marmita arrastável');
   const mid = await src.getAttribute('data-mid');
   const from = await src.getAttribute('data-date');
-  const target = await p.$eval('.cell[data-date]:not([data-mid])', (e) => e.getAttribute('data-date'));
+  const target = await p.$$eval('.cell[data-date]:not([data-mid])', (es) => es.at(-1).getAttribute('data-date'));
   await p.dragAndDrop(`.cell[data-mid="${mid}"]`, `.cell[data-date="${target}"]`);
   const m = (await state(p)).meals.find((x) => x.id === mid);
   eq(m.date, target, `marmita movida de ${from}`);

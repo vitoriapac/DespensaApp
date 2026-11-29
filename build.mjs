@@ -23,6 +23,8 @@ const options = {
   minify: !serve,
   sourcemap: serve ? 'inline' : 'linked',
   legalComments: 'none',
+  // Fontes ficam em public/fonts e são copiadas para dist/fonts; o CSS só aponta para elas.
+  external: ['fonts/*'],
   logLevel: 'info',
 };
 

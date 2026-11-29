@@ -51,7 +51,7 @@
 .weekrow{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .weekrow:first-child{border-top:0}
 .weekrow .d{text-align:center;border-radius:12px;padding:6px 0;background:var(--surface2)}
-.weekrow .d b{display:block;font:650 22px Fraunces,Georgia,serif}
+.weekrow .d b{display:block;font:650 22px Outfit,system-ui,sans-serif}
 .weekrow .d.work{background:var(--work)}.weekrow .d.vacation{background:var(--vac)}.weekrow .d.holiday{background:var(--hol)}
 .multibar{position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:25;background:var(--deep);color:#f6f3eb;border-radius:16px;padding:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;box-shadow:0 8px 30px rgb(0 0 0/.25)}
 @media(min-width:900px){.multibar{left:280px;bottom:20px}}
@@ -67,7 +67,7 @@
 .rcard{padding:0;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;text-align:left;border:1px solid var(--line)}
 .rcard .art{border-radius:0}
 .rcard .b{padding:12px 14px 14px;display:grid;gap:6px}
-.rcard h3{font:650 18px/1.2 Fraunces,Georgia,serif}
+.rcard h3{font:650 18px/1.2 Outfit,system-ui,sans-serif}
 .fav{position:absolute;top:8px;right:8px;width:38px;height:38px;border-radius:50%;background:rgb(255 253 248/.92);border:0;display:grid;place-items:center;color:#b5652b}
 .fav.on svg{fill:#c27639}
 .ing{display:flex;gap:12px;padding:8px 0;border-top:1px solid var(--line)}

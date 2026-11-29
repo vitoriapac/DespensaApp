@@ -29,7 +29,7 @@ export function vCook(){const tabs=`<div class="seg scrollseg" style="margin-bot
     <div class="bar"><i style="width:${pct}%"></i></div><p><b>${tot}</b> planejadas${N.n?' de '+N.n:''}${cost?` · custo estimado <b class="nowrap">${money(cost)}</b>`:''}</p>
     ${!N.wdays?`<div class="alert">${ic('users')}<div class="grow">Nenhum dia de trabalho no período.</div><button class="btn sm ghost" onclick="A.scheduleForm()">Escala</button></div>`:''}
     <div class="acts"><button class="btn" onclick="A.genShop()" ${tot?'':'disabled'}>${ic('cart')} Gerar lista de compras</button><button class="btn alt" onclick="A.ck('crono')">${ic('clock')} Cronograma</button></div>
-    <button class="btn warn" onclick="A.finishForm()" ${tot?'':'disabled'}>${ic('snow')} Finalizar produção</button>
+    <button class="btn alt" onclick="A.finishForm()" ${tot?'':'disabled'}>${ic('snow')} Finalizar produção</button>
     <button class="btn ghost sm" onclick="A.zero()">Zerar porções</button></div>
    ${histCard()}
    <div class="card"><h3>Ingredientes do plano</h3><div class="list small" style="margin-top:6px">${aggregate().slice(0,40).map(i=>`<div class="ing"><span class="q">${esc(fmtQ(i.q,i.u))}</span><span>${esc(i.name)}</span></div>`).join('')||'<p class="muted">Escolha porções para ver os ingredientes.</p>'}</div></div></div></div>`}
