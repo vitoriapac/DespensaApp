@@ -1,6 +1,7 @@
 // Ações das compras e do modo mercado.
 import { keep, ui } from '../app/router';
 import { ic } from '../core/icons';
+import { buzz } from '../ui/effects';
 
 import { $, esc, plural, today, uid } from '../core/utils';
 import { commit, s, snap, toast } from '../data/store';
@@ -10,7 +11,7 @@ import { close, open, val } from '../ui/sheet';
 import { listText, marketHtml } from '../views/shopping';
 
 export const shoppingActions={
- shopCk(id,v){const i=s.shopping.items.find(x=>x.id===id);i.done=v;keep();commit()},
+ shopCk(id,v){const i=s.shopping.items.find(x=>x.id===id);i.done=v;if(v)buzz();keep();commit()},
  addItem(){const t=val('newItem').trim();if(!t)return;const p=parseIng(t);s.shopping.items.push({id:uid(),name:p.n,q:p.q,u:p.u,cat:catOf(p.n),done:false,have:false,price:0,src:'manual'});commit('Item adicionado');setTimeout(()=>$('#newItem')?.focus(),30)},
  itemForm(id){const i=s.shopping.items.find(x=>x.id===id);const uq=i.q==null?'':(i.u==='g'&&i.q>=1000?i.q/1000:i.u==='ml'&&i.q>=1000?i.q/1000:Math.round(i.q*100)/100);const uu=i.u==='g'&&i.q>=1000?'kg':i.u==='ml'&&i.q>=1000?'l':i.u;
   open(`<h2>${esc(i.name)}</h2><label class="f" for="iN">Nome</label><input id="iN" value="${esc(i.name)}"><div class="fields"><div><label class="f" for="iQ">Quantidade</label><input id="iQ" type="number" step="any" min="0" value="${uq}"></div><div><label class="f" for="iU">Unidade</label><select id="iU">${['g','kg','ml','l','un','colher','colher-chá','xícara','dente','maço','lata','pacote'].map(u=>`<option ${u===uu?'selected':''}>${u}</option>`).join('')}</select></div><div><label class="f" for="iP">Preço (R$)</label><input id="iP" type="number" step="0.01" min="0" value="${i.price||''}"></div></div>

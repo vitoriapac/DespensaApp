@@ -221,6 +221,44 @@ await test('importar receita colada e ver nutrição estimada', async () => {
   await p.context().close();
 });
 
+await test('busca em tudo, comer em 1 toque e deslizar card', async () => {
+  const p = await page({ viewport: { width: 1280, height: 900 } });
+  await p.keyboard.press('Control+k');
+  ok(await p.isVisible('#gq'), 'Ctrl+K abre a busca');
+  await p.fill('#gq', 'merl');
+  ok(/Merluza/.test(await p.textContent('#gres .gsi.on')), 'primeiro resultado é a receita');
+  await p.keyboard.press('Enter');
+  await p.waitForTimeout(120);
+  ok(/Merluza/.test(await p.textContent('.panel h2')), 'Enter abre a receita');
+  await p.context().close();
+
+  const m = await page({ viewport: { width: 390, height: 844 } });
+  const total = async () => { await go(m, 'congelador'); return parseInt(await m.textContent('.head p')); };
+  const t0 = await total();
+  await m.evaluate(() => A.eatPick());
+  await m.click('.pickrow >> nth=0');
+  eq(await total(), t0 - 1, 'comer pela lista dá baixa em 1');
+  const st = await state(m);
+  ok(st.meals.some((x) => x.status === 'done' && x.date === new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)), 'refeição de hoje registrada');
+  await go(m, 'congelador');
+  // Desliza para a esquerda o primeiro lote com unidades livres: vira "descongelando" para amanhã.
+  const thawed = await m.evaluate(() => {
+    const cards = [...document.querySelectorAll('.lot[data-swl]')];
+    for (const el of cards) {
+      const before = document.querySelector('#toastMsg').textContent;
+      const r = el.getBoundingClientRect(), y = r.top + r.height / 2, x0 = r.left + r.width / 2;
+      const ev = (t, x) => el.dispatchEvent(new PointerEvent(t, { bubbles: true, clientX: x, clientY: y, pointerId: 3, pointerType: 'touch' }));
+      ev('pointerdown', x0); for (let i = 1; i <= 10; i++) ev('pointermove', x0 - i * 12); ev('pointerup', x0 - 120);
+      const msg = document.querySelector('#toastMsg').textContent;
+      if (msg !== before && /amanhã/.test(msg)) return true;
+    }
+    return false;
+  });
+  ok(thawed, 'deslizar para a esquerda põe para descongelar');
+  ok((await state(m)).meals.some((x) => x.status === 'thawing'), 'reserva de amanhã descongelando');
+  await m.context().close();
+});
+
 await browser.close(); server.close();
 console.log(`\n${passed} passaram, ${failed} falharam`);
 process.exit(failed ? 1 : 0);

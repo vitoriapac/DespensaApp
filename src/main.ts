@@ -15,8 +15,10 @@ import { pantryActions } from './actions/pantry';
 import { recipesActions } from './actions/recipes';
 import { dataActions } from './actions/data';
 import { firebaseActions } from './data/firebase';
+import { quickActions } from './actions/quick';
+import './ui/swipe';
 
-Object.assign(A,generalActions,agendaActions,freezerActions,cookActions,timersActions,shoppingActions,pantryActions,recipesActions,dataActions,firebaseActions);
+Object.assign(A,generalActions,agendaActions,freezerActions,cookActions,timersActions,shoppingActions,pantryActions,recipesActions,dataActions,firebaseActions,quickActions);
 initState();
 initToast();
 applyTheme();

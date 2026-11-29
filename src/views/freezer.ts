@@ -7,13 +7,14 @@ import { s } from '../data/store';
 import { R, bestBadge, free, resv, rname, totPhys, totRes } from '../domain/stock';
 import { lotArt } from '../ui/art';
 import { emptyx } from '../ui/empty';
+import { swipeWrap } from '../ui/swipe';
 
 export function vbar(l){const tot=Math.max(1,diff(l.made,l.best)),left=diff(today(),l.best);const r=Math.max(0,Math.min(1,left/tot));const col=r>.5?'var(--ok)':r>.25?'#d9a23a':'var(--terra)';
   return`<div class="vbar" title="Validade"><i style="width:${Math.max(4,r*100).toFixed(0)}%;background:${col}"></i></div>`}
-export function lotCard(l){const[c,txt]=bestBadge(l.best);return`<div class="card lot" style="--pc:${pcol(R(l.rid)?.protein)}"><div style="position:relative">${lotArt(l)}<span class="badge ${c}">${ic('clock','')} ${txt}</span><button class="fav" style="color:var(--deep)" onclick="A.lotForm('${l.id}')" aria-label="Editar lote">${ic('edit')}</button></div>
+export function lotCard(l){const[c,txt]=bestBadge(l.best);return swipeWrap(`<div class="card lot" style="--pc:${pcol(R(l.rid)?.protein)}" data-swr="A.eatLot('${l.id}')" data-swl="A.thawLot('${l.id}')"><div style="position:relative">${lotArt(l)}<span class="badge ${c}">${ic('clock','')} ${txt}</span><button class="fav" style="color:var(--deep)" onclick="A.lotForm('${l.id}')" aria-label="Editar lote">${ic('edit')}</button></div>
    <div><b>${esc(rname(l.rid,l.rname))}</b>${vbar(l)}<div class="lmeta"><span class="num">${l.qty} de ${l.produced}</span> · até ${esc(fd(l.best,{day:'numeric',month:'short'}))}</div>${l.loc&&ui.fv!=='gaveta'?`<div class="lmeta ell">${ic('pin')} ${esc(l.loc)}</div>`:''}<div class="lmeta"><b class="num">${free(l.rid)}</b> ${free(l.rid)===1?'livre':'livres'} · <b class="num">${resv(l.rid)}</b> ${resv(l.rid)===1?'reservada':'reservadas'}</div></div>
 
-   <div class="stepper" style="display:flex;justify-content:space-between"><button onclick="A.lotDown('${l.id}')" aria-label="Dar baixa">${ic('minus')}</button><span>${l.qty}</span><button onclick="A.lotUp('${l.id}')" aria-label="Corrigir para mais">${ic('plus')}</button></div></div>`}
+   <div class="stepper" style="display:flex;justify-content:space-between"><button onclick="A.lotDown('${l.id}')" aria-label="Dar baixa">${ic('minus')}</button><span>${l.qty}</span><button onclick="A.lotUp('${l.id}')" aria-label="Corrigir para mais">${ic('plus')}</button></div><div class="lotacts"><button class="btn sm alt" onclick="A.eatLot('${l.id}')">${ic('check')} Comi</button><button class="btn sm ghost" onclick="A.thawLot('${l.id}')">${ic('drop')} Amanhã</button></div></div>`,`${ic('check')} Comi uma`,`${ic('drop')} Descongelar amanhã`)}
 export function vFreezer(){const t=today();const lots=s.lots.filter(l=>l.qty>0).sort((a,b)=>a.best.localeCompare(b.best));ui.fv=ui.fv||'validade';
   const f=ui.lf;const list=lots.filter(l=>f==='todos'||(f==='breve'&&diff(t,l.best)<=21)||(f==='livres'&&free(l.rid)>0)||(f==='reservadas'&&resv(l.rid)>0));
   const thaw=s.meals.filter(m=>m.status==='thawing').length;let body;
@@ -26,5 +27,6 @@ export function vFreezer(){const t=today();const lots=s.lots.filter(l=>l.qty>0).
   return`<div class="head"><div><h1>Congelador</h1><p>${plural(totPhys(),'marmita','marmitas')} · ${totPhys()-totRes()} livres · ${totRes()} reservadas${thaw?' · '+thaw+' descongelando':''}</p></div><div class="row"><button class="btn alt" onclick="A.labelsForm()">${ic('tag')} Etiquetas</button><button class="btn desk" onclick="A.lotForm()">${ic('plus')} Registrar lote</button></div></div>
   <div class="row between" style="margin-bottom:14px;gap:10px"><div class="seg"><button class="${ui.fv==='validade'?'on':''}" onclick="A.set('fv','validade')">${ic('clock')} Por validade</button><button class="${ui.fv==='gaveta'?'on':''}" onclick="A.set('fv','gaveta')">${ic('drawer')} Por gaveta</button></div>
   <div class="chips">${[['todos','Todos'],['breve','Consumir primeiro'],['livres','Com livres'],['reservadas','Com reservas']].map(([k,l])=>`<button class="chip ${f===k?'on':''}" onclick="A.set('lf','${k}')">${l}</button>`).join('')}</div></div>
+  ${list.length?`<p class="swhint">${ic('left')} Deslize o card: para a direita marca que você comeu, para a esquerda põe para descongelar amanhã ${ic('right')}</p>`:''}
   ${body}
   <div class="card" style="margin-top:18px"><details><summary>Histórico de movimentações</summary><div class="list">${mv||'<p class="muted">Sem movimentações.</p>'}</div></details></div>`}

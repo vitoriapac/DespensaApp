@@ -1,5 +1,6 @@
 // Ações da agenda: escala, reservas, consumo, planejamento automático.
 import { keep, render, ui } from '../app/router';
+import { buzz } from '../ui/effects';
 
 import { $, add, dk, esc, pd, plural, today, uid, wd } from '../core/utils';
 import { commit, s, snap, toast } from '../data/store';
@@ -21,11 +22,11 @@ export const agendaActions={
  addMeal(k){const rid=val('addMeal');if(!rid)return;snap();const r=R(rid);s.meals.push({id:uid(),date:k,rid,rname:r.name,status:'planned'});if(!s.days[k])s.days[k]={type:'work'};
   commit(free(rid)<0?'Reservada, mas falta estoque desta receita':'Marmita reservada',true);refreshSheet(k)},
  consume(id){const m=s.meals.find(x=>x.id===id);if(!m||m.status==='done')return;const l=lotsFor(m.rid)[0];if(!l){toast('Sem unidade física desta receita no congelador');return}
-  const go=()=>{snap();l.qty--;m.status='done';m.lot=l.id;m.doneAt=Date.now();log('consume',m.rid,l.id,-1);commit('Consumo registrado',true);refreshSheet(m.date)};
+  const go=()=>{snap();l.qty--;m.status='done';m.lot=l.id;m.doneAt=Date.now();log('consume',m.rid,l.id,-1);buzz();commit('Consumo registrado',true);refreshSheet(m.date)};
   if(l.best<today())ask('Lote fora da data recomendada','Este lote passou da data de consumo recomendada. Registrar mesmo assim?','Registrar consumo',go,true);else go()},
  unconsume(id){const m=s.meals.find(x=>x.id===id);if(!m||m.status!=='done')return;snap();const l=s.lots.find(x=>x.id===m.lot);if(l)l.qty++;m.status='planned';delete m.lot;log('unconsume',m.rid,l&&l.id,1,'Consumo desfeito');commit('Consumo desfeito');refreshSheet(m.date)},
- thawOne(id){const m=s.meals.find(x=>x.id===id);snap();m.status='thawing';commit('Marcada como descongelando',true);refreshSheet(m.date)},
- thaw(k){snap();mealsOn(k).filter(m=>m.status==='planned').forEach(m=>m.status='thawing');commit('Boa! Amanhã está garantido',true)},
+ thawOne(id){const m=s.meals.find(x=>x.id===id);snap();m.status='thawing';buzz();commit('Marcada como descongelando',true);refreshSheet(m.date)},
+ thaw(k){snap();mealsOn(k).filter(m=>m.status==='planned').forEach(m=>m.status='thawing');buzz();commit('Boa! Amanhã está garantido',true)},
  cancel(id){const m=s.meals.find(x=>x.id===id);snap();s.meals=s.meals.filter(x=>x.id!==id);commit('Reserva cancelada · unidade liberada',true);refreshSheet(m.date)},
  moveForm(id){const m=s.meals.find(x=>x.id===id);open(`<h2>Mover marmita</h2><p class="muted">${esc(rname(m.rid,m.rname))}</p><label class="f" for="mvD">Nova data</label><input type="date" id="mvD" value="${m.date}"><p class="note" style="margin-top:8px">Se já houver marmita na nova data, as duas trocam de lugar.</p><div class="acts" style="margin-top:16px"><button class="btn" onclick="A.move('${id}')">Mover</button></div>`)},
  move(id){const d=val('mvD');if(!d)return;const m=s.meals.find(x=>x.id===id);snap();const o=s.meals.find(x=>x.date===d&&active(x)&&x.id!==id);if(o)o.date=m.date;m.date=d;if(!s.days[d])s.days[d]={type:'work'};close();commit(o?'Marmitas trocadas de dia':'Marmita movida',true)},
