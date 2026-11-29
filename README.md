@@ -19,6 +19,12 @@ Site: https://vitoriapac.github.io/DespensaApp/
 
 ## Uso rápido e computador
 
+### Instalar como aplicativo
+
+Abra o site pelo navegador e aguarde o primeiro carregamento. No Android, use **Instalar app** ou **Adicionar à tela inicial** no menu do Chrome. No iPhone ou iPad, abra no Safari e escolha **Compartilhar → Adicionar à Tela de Início**. No computador, use o botão de instalação na barra de endereço ou o menu do navegador. As opções podem variar conforme o navegador.
+
+Depois da primeira abertura com internet, o aplicativo e as fotos da galeria ficam disponíveis offline. Faça backups e entre na mesma conta para sincronizar seus dados entre aparelhos; fotos próprias remotas precisam ser carregadas no aparelho para aparecerem sem conexão.
+
 - **Deslizar o card** (Congelador e "Consumir primeiro"): para a direita marca que você comeu uma; para a esquerda reserva para amanhã e marca como descongelando. No computador, os botões **Comi** e **Amanhã** fazem o mesmo.
 - **Comi uma do congelador** no card Hoje, mesmo sem planejamento.
 - **Busca em tudo**: lupa no topo, `Ctrl K` ou `/`. Setas escolhem, Enter abre.

@@ -372,8 +372,13 @@ await test('conta diferente não sincroniza dados associados a outra conta', asy
 
 await test('recursos da galeria e fontes abrem offline após instalar o cache', async () => {
   const p = await page();
-  await p.evaluate(async () => { await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; });
+  const manifest = await p.getAttribute('link[rel="manifest"]', 'href');
+  eq(manifest, 'manifest.webmanifest', 'manifesto declarado na página');
+  eq(await p.getAttribute('link[rel="icon"]', 'href'), 'icon-192.png', 'ícone da aba declarado');
+  await p.evaluate(() => navigator.serviceWorker.ready);
   await p.waitForFunction(() => !!navigator.serviceWorker.controller);
+  const keys = await p.evaluate(() => caches.keys());
+  ok(keys.some(k => /^despensa-[a-f0-9]{16}$/.test(k)), 'cache com versão gerada pelo build');
   await p.context().setOffline(true);
   await p.reload();
   const assets = await p.evaluate(async () => Promise.all(['fotos/suino-laranja.jpg', 'fonts/outfit-latin-ext.woff2', 'fonts/instrument-serif-italic-latin-ext.woff2'].map(async url => {

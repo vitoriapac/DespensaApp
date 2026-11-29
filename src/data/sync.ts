@@ -78,9 +78,7 @@ export async function connectClaude(){setSync('wait');
       sn.docs.forEach(d=>{if(d.id==='state')st=d;else if(d.id.startsWith('p-')){const v=d.data();if(v&&v.src&&!isPhotoPending(d.id.slice(2))&&photos[d.id.slice(2)]!==v.src){photos[d.id.slice(2)]=v.src;ph=true}}});
       if(ph){savePhotos();renderSoft()}setSync('ok');
       if(st&&st.exists){const b=st.data();try{onRemote({state:JSON.parse(b.json),updated:b.updated,parent:b.parent})}catch(e){}}else onRemote(null)},()=>setSync('err'))}catch(e){setSync('local')}}
-export function connect(){if(IN_CLAUDE)connectClaude();else{connectFirebase();if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
-  const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l);
-  const ap=document.createElement('link');ap.rel='apple-touch-icon';ap.href='icon-192.png';document.head.appendChild(ap)}}
+export function connect(){if(IN_CLAUDE)connectClaude();else{connectFirebase();if('serviceWorker' in navigator&&window.isSecureContext){navigator.serviceWorker.register('sw.js').catch(()=>{})}}}
 
 
 

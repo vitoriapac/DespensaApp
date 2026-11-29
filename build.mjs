@@ -3,7 +3,8 @@
 //   node build.mjs --serve   servidor local com recarga em http://localhost:8000
 //   node build.mjs --single  gera também dist/despensa.html com tudo embutido (útil para enviar como arquivo único)
 import * as esbuild from 'esbuild';
-import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 
 const serve = process.argv.includes('--serve');
 const single = process.argv.includes('--single');
@@ -13,6 +14,18 @@ await rm(outdir, { recursive: true, force: true });
 await mkdir(outdir, { recursive: true });
 await cp('public', outdir, { recursive: true });
 await cp('src/index.html', `${outdir}/index.html`);
+
+// Cada build tem um cache próprio, gerado a partir dos recursos offline.
+async function writeServiceWorker() {
+  const files = ['index.html', 'app.js', 'app.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png'];
+  for (const dir of ['fonts', 'fotos']) {
+    for (const name of (await readdir(`${outdir}/${dir}`)).sort()) files.push(`${dir}/${name}`);
+  }
+  const worker = await readFile('public/sw.js', 'utf8');
+  const hash = createHash('sha256').update(worker);
+  for (const file of files) hash.update(file).update(await readFile(`${outdir}/${file}`));
+  await writeFile(`${outdir}/sw.js`, worker.replace('__BUILD_VERSION__', hash.digest('hex').slice(0, 16)));
+}
 
 const options = {
   entryPoints: { app: 'src/main.ts' },
@@ -26,6 +39,9 @@ const options = {
   // Fontes ficam em public/fonts e são copiadas para dist/fonts; o CSS só aponta para elas.
   external: ['fonts/*'],
   logLevel: 'info',
+  plugins: [{ name: 'service-worker-version', setup(build) {
+    build.onEnd(async result => { if (!result.errors.length) await writeServiceWorker(); });
+  }}],
 };
 
 if (serve) {
