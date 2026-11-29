@@ -59,6 +59,6 @@ export interface UiState {
   view: string; month: string; sel: string; calMode: string; week: string | null;
   multi: boolean; msel: Set<string>; rq: string; rf: string; lf: string; ck: string; rp: string;
   portions: Record<string, number>;
-  fv?: string; mkHide?: boolean; recFile?: File | null; lotFile?: File | null; _keep?: boolean;
+  fv?: string; rsel?: string; lsel?: string; mkHide?: boolean; recFile?: File | null; lotFile?: File | null; _keep?: boolean;
   [extra: string]: any;
 }

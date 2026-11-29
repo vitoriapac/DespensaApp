@@ -2,7 +2,7 @@
 import { keep, render, ui } from '../app/router';
 import { buzz } from '../ui/effects';
 
-import { $, add, dk, esc, pd, plural, today, uid, wd } from '../core/utils';
+import { $, add, dk, esc, fd, pd, plural, today, uid, wd } from '../core/utils';
 import { commit, s, snap, toast } from '../data/store';
 import { autoPlan } from '../domain/plan';
 import { R, active, dayType, free, log, lotsFor, mealsOn, rname } from '../domain/stock';
@@ -24,6 +24,9 @@ export const agendaActions={
  consume(id){const m=s.meals.find(x=>x.id===id);if(!m||m.status==='done')return;const l=lotsFor(m.rid)[0];if(!l){toast('Sem unidade física desta receita no congelador');return}
   const go=()=>{snap();l.qty--;m.status='done';m.lot=l.id;m.doneAt=Date.now();log('consume',m.rid,l.id,-1);buzz();commit('Consumo registrado',true);refreshSheet(m.date)};
   if(l.best<today())ask('Lote fora da data recomendada','Este lote passou da data de consumo recomendada. Registrar mesmo assim?','Registrar consumo',go,true);else go()},
+ moveMeal(id,k){const m=s.meals.find(x=>x.id===id);if(!m||!k||m.date===k)return;if(m.status==='done')return toast('Esta marmita já foi consumida');
+  snap();const from=m.date;m.date=k;if(m.status==='thawing'&&k>add(today(),1))m.status='planned';if(!s.days[k])s.days[k]={type:'work'};ui.sel=k;buzz();keep();
+  commit(`${rname(m.rid,m.rname)} movida de ${fd(from)} para ${fd(k)}`,true)},
  unconsume(id){const m=s.meals.find(x=>x.id===id);if(!m||m.status!=='done')return;snap();const l=s.lots.find(x=>x.id===m.lot);if(l)l.qty++;m.status='planned';delete m.lot;log('unconsume',m.rid,l&&l.id,1,'Consumo desfeito');commit('Consumo desfeito');refreshSheet(m.date)},
  thawOne(id){const m=s.meals.find(x=>x.id===id);snap();m.status='thawing';buzz();commit('Marcada como descongelando',true);refreshSheet(m.date)},
  thaw(k){snap();mealsOn(k).filter(m=>m.status==='planned').forEach(m=>m.status='thawing');buzz();commit('Boa! Amanhã está garantido',true)},

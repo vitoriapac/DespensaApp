@@ -1,5 +1,5 @@
 // Uso rápido: comer uma marmita em 1 toque, descongelar para amanhã e busca em tudo.
-import { keep } from '../app/router';
+import { keep, render, ui, wide } from '../app/router';
 import { ic } from '../core/icons';
 import { add, esc, fd, plural, today, uid } from '../core/utils';
 import { commit, s, snap, toast } from '../data/store';
@@ -51,6 +51,7 @@ function eatPick() {
 
 export const quickActions = {
   eatLot, thawLot, eatPick,
+  lotSel(id: string) { if (!wide()) return; ui.lsel = id; keep(); render(); },
   setOut(v: string) { const n = Math.round(+v); if (!(n > 0)) return; snap(); s.outPrice = n; keep(); commit('Preço atualizado'); },
   search: openSearch,
   gsearch: searchRun,

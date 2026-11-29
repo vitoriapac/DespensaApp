@@ -130,7 +130,7 @@ await test('etiquetas em PDF, monte sua marmita e escolha de foto', async () => 
   await go(p, 'receitas'); await p.click('button:has-text("Monte sua marmita")'); await p.click('button:has-text("Criar receita")');
   let s = await state(p); ok(/ com /.test(s.recipes.at(-1).name), 'receita combinada criada');
   await p.keyboard.press('Escape');
-  await p.click('.rcard >> nth=1'); await p.click('.panel button:has-text("Editar")');
+  await p.click('.rcard >> nth=1'); await p.click('.pane button:has-text("Editar")');
   await p.click('.fsteps button:has-text("Foto")');
   await p.click('.ptile[data-k="empanado"]'); await p.click('.fstep.on button:has-text("Salvar receita")');
   s = await state(p); eq(s.recipes[1].photo, 'empanado', 'foto da galeria salva');
@@ -279,6 +279,36 @@ await test('busca em tudo, comer em 1 toque e deslizar card', async () => {
   ok(thawed, 'deslizar para a esquerda põe para descongelar');
   ok((await state(m)).meals.some((x) => x.status === 'thawing'), 'reserva de amanhã descongelando');
   await m.context().close();
+});
+
+await test('computador: 2 painéis, atalhos e arrastar na agenda', async () => {
+  const p = await page({ viewport: { width: 1440, height: 900 } });
+  await go(p, 'receitas');
+  ok(await p.isVisible('.pane h2'), 'painel de detalhe aberto');
+  await p.click('.rcard >> nth=2');
+  const name = await p.textContent('.rcard.sel h3');
+  eq((await p.textContent('.pane h2')).trim(), name.trim(), 'painel mostra a receita clicada');
+  ok(await p.isHidden('#sheet'), 'sem janela por cima');
+  await p.keyboard.press('j');
+  ok((await p.textContent('.pane h2')) !== name, 'J vai para a próxima');
+  await p.keyboard.press('2');
+  await p.waitForTimeout(120);
+  ok(await p.isVisible('.pane .pfacts'), 'atalho 2 abre o congelador com painel do lote');
+  await p.keyboard.press('?');
+  ok(/Atalhos/.test(await p.textContent('.panel h2')), '? mostra os atalhos');
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('n');
+  ok(/Registrar lote/.test(await p.textContent('.panel h2')), 'N abre novo lote no congelador');
+  await p.keyboard.press('Escape');
+  await go(p, 'agenda');
+  const src = await p.$('.cell[data-mid]');
+  ok(src, 'há marmita arrastável');
+  const mid = await src.getAttribute('data-mid');
+  const from = await src.getAttribute('data-date');
+  const target = await p.$eval('.cell[data-date]:not([data-mid])', (e) => e.getAttribute('data-date'));
+  await p.dragAndDrop(`.cell[data-mid="${mid}"]`, `.cell[data-date="${target}"]`);
+  const m = (await state(p)).meals.find((x) => x.id === mid);
+  eq(m.date, target, `marmita movida de ${from}`);
 });
 
 await browser.close(); server.close();

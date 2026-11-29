@@ -1,5 +1,5 @@
 // Ações das receitas: detalhe, edição, fotos, monte sua marmita.
-import { keep, render, ui } from '../app/router';
+import { keep, render, ui, wide } from '../app/router';
 import { setHTML } from '../core/dom';
 import { IC, P, PROTS, ic, pcol, protIco } from '../core/icons';
 import { A } from '../core/registry';
@@ -17,9 +17,9 @@ import { buzz } from '../ui/effects';
 import { parseRecipeText } from '../domain/importer';
 import { nutrition } from '../domain/nutrition';
 
-export const recipesActions={
- recipe(id){const r=R(id);if(!r)return;const n=ui.portions[id]||r.yield;const f=n/r.yield;
-  open(`<div style="margin:-20px -18px 14px">${art(r)}</div><div class="row" style="gap:6px;margin-bottom:6px"><span class="tag ptag">${protIco(r.protein,'xs')}${esc(r.protein||'Outra')}</span>${r.category?`<span class="tag">${esc(r.category)}</span>`:''}${phys(id)?`<span class="tag ok">${phys(id)} no congelador</span>`:''}</div><h2>${esc(r.name)}</h2>
+/** Detalhe da receita (janela no celular, painel lateral no computador). */
+export function recipeHtml(id){const r=R(id);if(!r)return'';const n=ui.portions[id]||r.yield;const f=n/r.yield;
+  return `<div style="margin:-20px -18px 14px">${art(r)}</div><div class="row" style="gap:6px;margin-bottom:6px"><span class="tag ptag">${protIco(r.protein,'xs')}${esc(r.protein||'Outra')}</span>${r.category?`<span class="tag">${esc(r.category)}</span>`:''}${phys(id)?`<span class="tag ok">${phys(id)} no congelador</span>`:''}</div><h2>${esc(r.name)}</h2>
   ${r.desc?`<p class="muted">${esc(r.desc)}</p>`:''}<p class="small muted" style="margin:6px 0 12px">${r.time?ic('clock')+' '+r.time+' min · ':''}${esc(r.difficulty||'')}${(()=>{const c=recipeCost(r);return c.v?' · '+money(c.v/r.yield)+' por porção'+(c.src==='compras'?' (últimas compras)':''):''})()}</p>
   <div class="stars" aria-label="Avaliação">${[1,2,3,4,5].map(i=>`<button onclick="A.rate('${id}',${i})" aria-label="${i} estrelas">${P.replace('class="i"','class="i" style="fill:'+(i<=r.rating?'currentColor':'none')+'"')+IC.star}</svg></button>`).join('')}</div>
   <div class="row between" style="margin:14px 0 6px"><h3>Ingredientes</h3><div class="stepper"><button onclick="A.portion('${id}',-1)" aria-label="Menos porções">${ic('minus')}</button><span>${n}</span><button onclick="A.portion('${id}',1)" aria-label="Mais porções">${ic('plus')}</button></div></div>
@@ -29,7 +29,10 @@ export const recipesActions={
   ${[['Acompanhamentos',r.sides],['Congelamento',r.freeze],['Reaquecimento',r.reheat],['Observações',r.notes]].filter(x=>x[1]).map(([t,v])=>`<h3 style="margin:16px 0 4px">${t}</h3><p>${esc(v)}</p>`).join('')}
   ${nutriHtml(r)}
   <p class="small muted" style="margin-top:12px">Validade no congelador: ${r.bestDays||60} dias${(()=>{const e=estCost(r);return e.n?` · custo pelas últimas compras: ${money(e.tot)} por receita (${e.n} de ${e.of} ingredientes com preço)`:''})()}</p>
-  <div class="acts" style="margin-top:18px"><button class="btn" onclick="A.toProd('${id}',${n})">${ic('chef')} Produzir ${n}</button><button class="btn alt" onclick="A.recipeForm('${id}')">${ic('edit')} Editar</button><button class="btn ghost" onclick="A.fav('${id}',1)">${ic('heart')} ${r.fav?'Desfavoritar':'Favoritar'}</button><button class="btn ghost" onclick="A.archive('${id}')">${r.archived?'Desarquivar':'Arquivar'}</button></div>`)},
+  <div class="acts" style="margin-top:18px"><button class="btn" onclick="A.toProd('${id}',${n})">${ic('chef')} Produzir ${n}</button><button class="btn alt" onclick="A.recipeForm('${id}')">${ic('edit')} Editar</button><button class="btn ghost" onclick="A.fav('${id}',1)">${ic('heart')} ${r.fav?'Desfavoritar':'Favoritar'}</button><button class="btn ghost" onclick="A.archive('${id}')">${r.archived?'Desarquivar':'Arquivar'}</button></div>`}
+
+export const recipesActions={
+ recipe(id){if(!R(id))return;if(wide()&&ui.view==='receitas'){ui.rsel=id;keep();render();return}open(recipeHtml(id))},
  portion(id,d){const r=R(id);ui.portions[id]=Math.max(1,(ui.portions[id]||r.yield)+d);A.recipe(id)},
  rate(id,i){const r=R(id);r.rating=r.rating===i?0:i;commit();A.recipe(id)},
  fav(id,inSheet){const r=R(id);r.fav=!r.fav;keep();commit(r.fav?'Adicionada às favoritas':'Removida das favoritas');if(inSheet)A.recipe(id)},

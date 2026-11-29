@@ -21,7 +21,7 @@ export function route(){let h=(location.hash||'#inicio').slice(1);if(h==='compra
 addEventListener('hashchange',route);
 export function navs(){setTimeout(applyTheme,0);const cur=ui.view==='cozinhar'&&ui.ck==='compras'?'compras':ui.view==='cozinhar'&&ui.ck==='casa'?'ingredientes':ui.view;
   const pend=s.shopping.items.filter(i=>!i.done&&!i.have).length;
-  setHTML($('#sidenav'),`<button class="btn warn sideadd" onclick="A.quick()">${ic('plus')} Adicionar</button><button class="sidesearch" onclick="A.search()">${ic('search')}<span class="grow">Buscar</span><kbd>Ctrl K</kbd></button>`+NAV.map(([k,l,i])=>`<a href="#${k}" class="${cur===k?'on':''}">${ic(i)}<span class="grow">${l}</span>${k==='compras'&&pend?`<span class="nb2">${pend}</span>`:''}</a>`).join(''));
+  setHTML($('#sidenav'),`<button class="btn warn sideadd" onclick="A.quick()">${ic('plus')} Adicionar</button><button class="sidesearch" onclick="A.search()">${ic('search')}<span class="grow">Buscar</span><kbd>Ctrl K</kbd></button>`+NAV.map(([k,l,i])=>`<a href="#${k}" class="${cur===k?'on':''}">${ic(i)}<span class="grow">${l}</span>${k==='compras'&&pend?`<span class="nb2">${pend}</span>`:''}</a>`).join('')+`<button class="sidekeys" onclick="A.keys()">Atalhos de teclado <kbd>?</kbd></button>`);
   const TB=[['inicio','Início','home'],['congelador','Congelador','snow'],['agenda','Agenda','cal'],null,['receitas','Receitas','book'],['compras','Compras','cart']];
   setHTML($('#tabs'),TB.map(x=>{if(!x)return`<button class="tabfab" onclick="A.quick()" aria-label="Adicionar">${ic('plus')}</button>`;const[k,l,i]=x;const on=k==='compras'?ui.view==='cozinhar':ui.view===k;
    return`<a href="#${k}" class="${on?'on':''}">${ic(i)}${k==='compras'&&pend?`<span class="nb">${pend}</span>`:''}<span class="tl2">${k==='compras'&&ui.view==='cozinhar'&&ui.ck!=='compras'?'Cozinhar':l}</span></a>`}).join(''))}
@@ -31,6 +31,9 @@ export function render(){navs();const v={inicio:vHome,congelador:vFreezer,agenda
   const y=scrollY;setHTML($('#view'),v()+(s.sample?`<div class="sample">${ic('spark')}<span class="grow">Você está vendo dados de exemplo (lotes e agenda). As receitas são suas.</span><button class="btn sm alt" onclick="A.clearSample()">Começar do zero</button></div>`:''));
   if(ui._keep)scrollTo(0,y);ui._keep=false;setSync(syncState)}
 export const keep=()=>{ui._keep=true};
+/** Tela larga o bastante para lista + painel de detalhe. */
+export const wide=()=>innerWidth>=1200;
+let wasWide=wide();addEventListener('resize',()=>{const w=wide();if(w!==wasWide){wasWide=w;if(['receitas','congelador'].includes(ui.view)){keep();render()}}});
 
 /** Redesenha por causa de uma atualização vinda de outro aparelho, sem apagar o que a pessoa está digitando. */
 export function renderSoft(){

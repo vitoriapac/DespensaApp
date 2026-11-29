@@ -17,6 +17,16 @@ Site: https://vitoriapac.github.io/DespensaApp/
 - **Receitas:** fotos, **importar receita colada** (site, WhatsApp), ajuste de porções, **nutrição estimada** (kcal, proteína e fibra por porção) e monte sua marmita.
 - **Relatórios:** consumo, desperdício, custos, variedade e médias nutricionais estimadas.
 
+## Uso rápido e computador
+
+- **Deslizar o card** (Congelador e "Consumir primeiro"): para a direita marca que você comeu uma; para a esquerda reserva para amanhã e marca como descongelando. No computador, os botões **Comi** e **Amanhã** fazem o mesmo.
+- **Comi uma do congelador** no card Hoje, mesmo sem planejamento.
+- **Busca em tudo**: lupa no topo, `Ctrl K` ou `/`. Setas escolhem, Enter abre.
+- **Telas largas (a partir de 1200 px)**: Receitas e Congelador mostram a lista e o detalhe lado a lado.
+- **Atalhos**: `N` novo item da tela · `C` comi uma marmita · `1`–`8` trocar de tela · `J`/`K` próximo/anterior · `?` lista de atalhos.
+- **Agenda**: arraste uma marmita para outro dia (mouse ou trackpad).
+- **Cores por proteína**: uma cor fixa para cada proteína em todo o app (paleta conferida para daltonismo entre cores vizinhas; a proteína sempre aparece também com ícone e nome).
+
 ## Como rodar no computador
 
 Precisa do [Node.js](https://nodejs.org) 20 ou mais novo.
