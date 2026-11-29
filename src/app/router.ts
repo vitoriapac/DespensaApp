@@ -4,7 +4,7 @@ import { ic } from '../core/icons';
 
 import { $, today } from '../core/utils';
 import { s } from '../data/store';
-import { setSync, syncState } from '../data/sync';
+import { setSync, syncMsg, syncState } from '../data/sync';
 import { applyTheme } from '../ui/theme';
 import { vAgenda } from '../views/agenda';
 import { vCook } from '../views/cook';
@@ -30,7 +30,7 @@ export function navs(){setTimeout(applyTheme,0);const cur=ui.view==='cozinhar'&&
 /* ---------- render ---------- */
 export function render(){navs();const v={inicio:vHome,congelador:vFreezer,agenda:vAgenda,cozinhar:vCook,receitas:vRecipes,relatorios:vReports}[ui.view]||vHome;
   const y=scrollY;setHTML($('#view'),v()+(s.sample?`<div class="sample">${ic('spark')}<span class="grow">Você está vendo dados de exemplo (lotes e agenda). As receitas são suas.</span><button class="btn sm alt" onclick="A.clearSample()">Começar do zero</button></div>`:''));
-  if(ui._keep)scrollTo(0,y);ui._keep=false;setSync(syncState)}
+  if(ui._keep)scrollTo(0,y);ui._keep=false;setSync(syncState,syncMsg)}
 export const keep=()=>{ui._keep=true};
 /** Tela larga o bastante para lista + painel de detalhe. */
 export const wide=()=>innerWidth>=1200;
@@ -45,3 +45,4 @@ export function renderSoft(){
   ui._keep=true;render();
   typed.forEach(([id,v])=>{const e=document.getElementById(id) as HTMLInputElement|null;if(e&&e.value===e.defaultValue)e.value=v});
   if(actId){const e=document.getElementById(actId) as HTMLInputElement|null;if(e&&e!==document.activeElement){e.focus();try{e.setSelectionRange(a,b)}catch(x){}}}}
+

@@ -5,8 +5,9 @@ import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { mkdir, readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const DIST = new URL('../dist/', import.meta.url).pathname;
+const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.map': 'application/json' };
 const CSP = "default-src 'none'; script-src 'self' https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'";
 
@@ -14,7 +15,7 @@ const CSP = "default-src 'none'; script-src 'self' https://www.gstatic.com https
 // como a da página publicada no Claude.
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
-  let file = normalize(decodeURIComponent(url.pathname)).replace(/^\/+/, '') || 'index.html';
+  let file = normalize(decodeURIComponent(url.pathname).replace(/^\/+/, '') || 'index.html');
   try {
     const body = await readFile(join(DIST, file));
     const headers = { 'content-type': TYPES[extname(file)] || 'application/octet-stream' };
@@ -312,6 +313,83 @@ await test('computador: 2 painéis, atalhos e arrastar na agenda', async () => {
   eq(m.date, target, `marmita movida de ${from}`);
 });
 
+await test('backup exporta e restaura fotos próprias', async () => {
+  const p = await page();
+  await p.evaluate(() => A.tgt('r1', 1));
+  const image = 'data:image/jpeg;base64,/9j/2Q==';
+  const backup = await p.evaluate((image) => ({...JSON.parse(localStorage.getItem('despensa-v2')), photos: {r1: image}}), image);
+  await go(p, 'relatorios');
+  await p.click('button:has-text("Colar backup")');
+  await p.fill('#pb', JSON.stringify(backup));
+  await p.click('button:has-text("Importar")');
+  await p.click('button:has-text("Substituir")');
+  eq(await p.evaluate(() => JSON.parse(localStorage.getItem('despensa-photos')).r1), image, 'foto restaurada');
+  ok(await p.evaluate(() => !!JSON.parse(localStorage.getItem('despensa-photo-queue')).r1), 'foto fica pendente quando offline');
+  await p.reload(); await p.waitForTimeout(300); await go(p, 'relatorios');
+  ok(await p.evaluate(() => !!JSON.parse(localStorage.getItem('despensa-photo-queue')).r1), 'fila persiste após recarregar');
+  const download = p.waitForEvent('download');
+  await p.click('button:has-text("Exportar backup")');
+  const stream = await (await download).createReadStream();
+  let body = ''; for await (const chunk of stream) body += chunk;
+  eq(JSON.parse(body).photos.r1, image, 'foto no arquivo exportado');
+});
+
+await test('falha ao salvar dados no aparelho é mostrada', async () => {
+  const p = await page({ init: () => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function(k, v) { if (window.__failSave && k === 'despensa-v2') throw new Error('quota'); return original.call(this, k, v); };
+  }});
+  await p.evaluate(() => A.tgt('r1', 1));
+  await p.evaluate(() => { window.__failSave = true; A.lotUp(JSON.parse(localStorage.getItem('despensa-v2')).lots[0].id); });
+  ok((await p.textContent('#toastMsg')).includes('Não foi possível salvar'), 'aviso de falha local');
+  await go(p, 'relatorios');
+  ok((await p.textContent('body')).includes('Não foi possível salvar no aparelho'), 'erro persiste na tela de sincronização');
+});
+
+await test('histórico de movimentações não é truncado ao registrar novas ações', async () => {
+  const p = await page();
+  await p.evaluate(() => {
+    A.tgt('r1', 1);
+    const s = JSON.parse(localStorage.getItem('despensa-v2'));
+    s.moves = Array.from({length: 600}, (_, i) => ({id:'m'+i, ts:i, type:'adjust', rid:'r1', rname:'Receita', lot:'l', qty:1, note:''}));
+    localStorage.setItem('despensa-v2', JSON.stringify(s));
+  });
+  await p.reload(); await p.waitForTimeout(300);
+  await p.evaluate(() => A.lotUp(JSON.parse(localStorage.getItem('despensa-v2')).lots[0].id));
+  eq((await state(p)).moves.length, 601, 'todas as movimentações preservadas');
+});
+
+await test('conta diferente não sincroniza dados associados a outra conta', async () => {
+  const p = await page({init: () => {
+    localStorage.setItem('despensa-owner', 'conta-anterior');
+    const auth = { getRedirectResult: async () => {}, onAuthStateChanged: cb => cb({uid:'outra-conta', email:'outra@example.com'}) };
+    window.firebase = {apps:[{}], auth:() => auth, firestore:() => { window.__firestoreOpened = true; throw new Error('não deveria abrir'); }};
+  }});
+  await go(p, 'relatorios');
+  ok((await p.textContent('body')).includes('pertencem a outra conta'), 'motivo do bloqueio visível');
+  eq(await p.evaluate(() => !!window.__firestoreOpened), false, 'nenhum banco aberto para a conta diferente');
+});
+
+await test('recursos da galeria e fontes abrem offline após instalar o cache', async () => {
+  const p = await page();
+  await p.evaluate(async () => { await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; });
+  await p.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await p.context().setOffline(true);
+  await p.reload();
+  const assets = await p.evaluate(async () => Promise.all(['fotos/suino-laranja.jpg', 'fonts/outfit-latin-ext.woff2', 'fonts/instrument-serif-italic-latin-ext.woff2'].map(async url => {
+    const response = await fetch(url); return {ok: response.ok, type: response.headers.get('content-type'), bytes: (await response.arrayBuffer()).byteLength};
+  })));
+  ok(assets.every(a => a.ok && a.bytes > 1000), 'fotos e fontes disponíveis sem rede');
+  ok(assets[0].type.includes('image/jpeg'), 'foto offline não é página HTML');
+});
+
 await browser.close(); server.close();
 console.log(`\n${passed} passaram, ${failed} falharam`);
 process.exit(failed ? 1 : 0);
+
+
+
+
+
+
+

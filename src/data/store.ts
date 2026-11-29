@@ -2,7 +2,7 @@
 import { render } from '../app/router';
 import { $ } from '../core/utils';
 import { blank, fix, seedSample } from './seed';
-import { scheduleFlush } from './sync';
+import { scheduleFlush, setSync } from './sync';
 
 /* ---------- state & persistence ---------- */
 export const LK='despensa-v2',PK='despensa-photos';
@@ -18,10 +18,16 @@ if(!s)s=seedSample(blank());
 try{photos=JSON.parse(localStorage.getItem(PK)||'{}')}catch(e){}
 }
 export function setS(v:State){s=v}
-export const savePhotos=()=>{try{localStorage.setItem(PK,JSON.stringify(photos))}catch(e){}};
-export function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(s))}catch(e){}}
+export let storageFailed=false;
+export function markStorageFailed(){storageFailed=true;setSync('err','Não foi possível salvar no aparelho. Exporte um backup.')}
+export const savePhotos=()=>{try{localStorage.setItem(PK,JSON.stringify(photos));return true}catch(e){storageFailed=true;setSync('err','Não foi possível salvar no aparelho. Exporte um backup.');return false}};
+export function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(s));return true}catch(e){storageFailed=true;setSync('err','Não foi possível salvar no aparelho. Exporte um backup.');return false}}
 /** Salva, agenda a sincronização e redesenha. msg aparece num aviso; undoable mostra o botão Desfazer. */
-export function commit(msg?:string,undoable?:boolean){s.updated=Date.now();saveLocal();scheduleFlush(700);render();if(msg)toast(msg,undoable)}
+export function commit(msg?:string,undoable?:boolean){s.updated=Date.now();const saved=saveLocal();scheduleFlush(700);render();if(!saved)toast('Não foi possível salvar no aparelho. Exporte um backup.');else if(msg)toast(msg,undoable)}
 export function snap(){prev=JSON.stringify(s)}
 export function toast(msg:string,undo?:boolean){const t=$('#toast');$('#toastMsg').textContent=msg;$('#toastUndo').hidden=!undo;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,4200)}
 export function initToast(){$('#toastUndo').onclick=()=>{if(prev){s=JSON.parse(prev);prev=null;$('#toast').hidden=true;commit('Ação desfeita')}};}
+
+
+
+

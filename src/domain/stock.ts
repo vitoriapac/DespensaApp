@@ -26,4 +26,5 @@ export function forecast(){let p=totPhys(),k=today(),n=0,last=null;
 export function workDaysBetween(a,b){let n=0;for(let k=a;k<=b;k=add(k,1)){if(dayType(k)==='work'&&!mealsOn(k).some(m=>m.status==='done'))n++}return n}
 export function bestBadge(best){const d=diff(today(),best);if(d<0)return['warn','Venceu há '+plural(-d,'dia','dias')];if(d===0)return['warn','Consumir hoje'];if(d<=7)return['warn',plural(d,'dia','dias')];if(d<=21)return['amb',d+' dias'];return['',d+' dias']}
 export function lotsFor(rid){return s.lots.filter(l=>l.rid===rid&&l.qty>0).sort((a,b)=>a.best.localeCompare(b.best))}
-export function log(type:string,rid:string,lot:string,qty:number,note?:string){s.moves.push({id:uid(),ts:Date.now(),type,rid,rname:rname(rid),lot,qty,note:note||''});if(s.moves.length>600)s.moves=s.moves.slice(-600)}
+export function log(type:string,rid:string,lot:string,qty:number,note?:string){s.moves.push({id:uid(),ts:Date.now(),type,rid,rname:rname(rid),lot,qty,note:note||''})}
+

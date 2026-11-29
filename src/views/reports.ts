@@ -8,7 +8,7 @@ import { add, esc, money, norm, plural, today } from '../core/utils';
 import { IN_CLAUDE } from '../data/config';
 import { fbCfg, fbErr, fbMsg, fbUser, storageOk } from '../data/firebase';
 import { s } from '../data/store';
-import { VK, syncMsg, syncState } from '../data/sync';
+import { VK, adapter, syncMsg, syncState } from '../data/sync';
 import { catOf, isLeg } from '../domain/ingredients';
 import { recipeCost } from '../domain/pantry';
 import { R, dayType, mealsOn, rname } from '../domain/stock';
@@ -48,6 +48,7 @@ export function syncCard(){const head=`<div class="card stack"><h2>Sincronizaç�
   if(IN_CLAUDE)return head+`<p class="small muted">Os dados ficam numa área privada da sua conta Claude. Abra o app pelo mesmo link no celular e no computador; alterações feitas nos dois são mescladas item a item.</p><div class="acts"><button class="btn sm alt" onclick="A.syncNow()">Sincronizar agora</button></div></div>`;
   if(!fbCfg())return head+`<p class="small muted">Para usar login Google e sincronizar entre aparelhos, cole a configuração do seu projeto Firebase (passo a passo no README).</p><textarea id="fbC" placeholder="const firebaseConfig = { apiKey: ..., authDomain: ..., projectId: ... }" style="min-height:130px"></textarea><div class="acts"><button class="btn" onclick="A.fbSaveCfg()">Salvar configuração</button></div></div>`;
   const ph=storageOk===true?'<p class="small muted">Fotos guardadas no Firebase Storage.</p>':storageOk===false?'<p class="small muted">Fotos guardadas no banco de dados: o Firebase Storage não está disponível neste projeto (exige o plano Blaze, veja o README).</p>':'';
+  if(fbUser&&!adapter)return head+`<p class="small muted">A sincronização está desligada para esta conta. Confira a mensagem acima.</p><div class="acts"><button class="btn sm alt" onclick="A.fbAssociate()">Verificar associação</button><button class="btn sm ghost" onclick="A.fbLogout()">Sair</button></div></div>`;
   if(fbUser)return head+ph+`<p class="small">Conectado como <b>${esc(fbUser.email||fbUser.displayName||'')}</b>. Os dados ficam no seu Firestore, visíveis só para a sua conta, e alterações de aparelhos diferentes são mescladas item a item.</p><div class="acts"><button class="btn sm alt" onclick="A.syncNow()">Sincronizar agora</button><button class="btn sm ghost" onclick="A.fbLogout()">Sair da conta Google</button></div></div>`;
   const cf=fbCfg()||{};return head+`<p class="small muted">Entre com o Google para sincronizar celular e computador. Sem entrar, os dados ficam só neste navegador.</p><div class="acts"><button class="btn" onclick="A.fbLogin()">Entrar com o Google</button></div>
    ${fbErr?`<div class="alert warn">${ic('alert')}<div>${esc(fbMsg(fbErr))}</div></div>`:''}
@@ -102,3 +103,4 @@ export function highlights(fk,mv,cons,avg){const out=s.outPrice||30;const save=a
    <div class="card hlc">${br?`<div class="thumb">${art(br)}</div>`:''}<div><span class="eyebrow">Receita mais feita</span><b class="hln">${br?esc(br.name):'Nenhuma produção no período'}</b>${br?`<span class="small muted">${plural(best[1],'marmita produzida','marmitas produzidas')}</span>`:''}</div></div>
    <div class="card hlc"><div class="hico">${ic('check')}</div><div><span class="eyebrow">Sequência</span><b class="hln"><span class="num">${st}</span> ${st===1?'dia':'dias'} de trabalho</b><span class="small muted">seguidos com marmita</span></div></div>
   </div>`}
+

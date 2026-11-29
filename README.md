@@ -32,14 +32,15 @@ Site: https://vitoriapac.github.io/DespensaApp/
 Precisa do [Node.js](https://nodejs.org) 20 ou mais novo.
 
 ```bash
-npm install          # instala esbuild, TypeScript, Playwright e pdf-lib
+npm ci               # instala as versões exatas registradas no package-lock.json
 npm run dev          # abre em http://localhost:8000 e recompila a cada alteração
 npm run typecheck    # confere os tipos (TypeScript)
 npm run build        # gera a versão final em dist/
 npm test             # testes de unidade + testes de ponta a ponta sobre dist/ (rode o build antes)
 npm run test:unit    # só as regras (Node, sem navegador)
 npm run test:e2e     # só os testes no navegador
-npm run check        # tudo acima em sequência
+npm run test:firebase # regras, transações e reconexão nos emuladores (requer Java 21)
+npm run check        # tipos, build, testes unitários e de navegador
 ```
 
 Na primeira vez, para os testes, rode também `npx playwright install chromium`.
@@ -108,6 +109,20 @@ Sem o Storage, o app continua funcionando: as fotos ficam no próprio Firestore,
 
 Os dados ficam em `users/{uid}/app/state`; as fotos, em `users/{uid}/photos` (Firestore) ou `users/{uid}/photos/*.jpg` (Storage). Cada aparelho guarda uma cópia local e funciona sem internet. Mudanças de aparelhos diferentes são mescladas item a item; se o mesmo item mudar nos dois, vale a alteração deste aparelho. Cada gravação guarda de qual versão partiu (`parent`). Se dois aparelhos gravarem ao mesmo tempo, o app percebe que as versões divergiram e mescla as duas a partir do ancestral comum, sem perder o que cada um incluiu. Atualizações vindas de outro aparelho não apagam o que você está digitando. Antes de mesclar, importar ou apagar tudo, o app guarda uma cópia em **Relatórios → Versões neste aparelho**.
 
+### Testes com Firebase local
+
+`npm run test:firebase` inicia os emuladores Firestore e Storage com o projeto fictício `demo-despensa`. Os testes verificam acesso entre contas, regras de fotos, gravações concorrentes e reconexão do cliente Firestore. Na primeira execução o Firebase CLI baixa os emuladores; Java 21 precisa estar no PATH. Eles não acessam o banco de produção e não substituem um ensaio de ponta a ponta com login Google e dispositivos reais.
+
+O cache inicial inclui as fotos da galeria e todas as fontes locais, além do núcleo do aplicativo. As fotos de usuários armazenadas remotamente ainda precisam ter sido carregadas ou estar disponíveis no aparelho para visualização sem rede.
+
+### Proteção dos dados
+
+Na primeira conexão, confirme a associação dos dados locais à conta Google escolhida. Depois disso, outra conta não sincroniza esses dados no mesmo navegador; saia e volte à conta associada. A versão atual não oferece perfis locais separados.
+
+O backup JSON inclui as fotos próprias. Para incluir fotos já guardadas no Storage, o app precisa conseguir baixá-las; se alguma não estiver acessível, a exportação avisa e deve ser repetida com conexão. Backups antigos sem fotos continuam aceitos e não substituem as fotos locais. Fotos feitas offline ficam pendentes para envio ao conectar; falhas de armazenamento local são exibidas na sincronização.
+
+No Firebase, a gravação verifica a versão remota em uma transação antes de salvar. O adaptador alternativo do Claude não oferece essa garantia transacional. O estado continua sujeito ao limite de tamanho de documento do Firestore: se crescer demais, a sincronização pode falhar e deve-se exportar um backup. Atualize todos os aparelhos antes de depender da proteção contra gravações simultâneas.
+
 ## Regras de negócio
 
 - **Estoque físico** = soma das unidades dos lotes. **Reservada** = marmita planejada ou descongelando. **Livre** = físico − reservadas.
@@ -120,3 +135,6 @@ Os dados ficam em `users/{uid}/app/state`; as fotos, em `users/{uid}/photos` (Fi
 - Datas são tratadas no fuso local do aparelho.
 - **Cardápio sugerido:** prioriza receitas com pouco estoque, favoritas e bem avaliadas, e as que usam ingredientes de casa que vencem em até 7 dias. Evita repetir o que foi produzido nas últimas 3 semanas, limita cada proteína a metade das receitas e inclui peixe quando há receita de peixe e 3 ou mais receitas no cardápio.
 - **Nutrição estimada:** usa valores médios por 100 g de alimentos crus da Tabela Brasileira de Composição de Alimentos (TACO/Unicamp), medidas caseiras convertidas em gramas e o rendimento da receita. Temperos e itens "a gosto" não entram. Só é exibida como confiável quando pelo menos 70% dos ingredientes são reconhecidos. É informativa e não substitui orientação profissional.
+
+
+
