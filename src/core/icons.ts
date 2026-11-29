@@ -39,3 +39,6 @@ export const PROTIC={Bovina:['steak','#9a3f2a'],Frango:['drum','#c97f2e'],Peixe:
 export const cico=([n,c],cls='')=>`<span class="cico ${cls}" style="--c:${c}">${ic(n)}</span>`;
 export const catIco=(c:string,cls?:string)=>cico(CATIC[c]||CATIC.Outros,cls);
 export const protIco=(p:string,cls?:string)=>cico(PROTIC[p]||PROTIC.Outra,cls);
+/** Cor única de cada proteína, usada em cards, calendário, gráficos e etiquetas. */
+export const pcol=(p?:string)=>(PROTIC[p||'']||PROTIC.Outra)[1];
+export const PROTS=['Bovina','Frango','Peixe','Suína','Ovos','Vegetariana','Outra'];

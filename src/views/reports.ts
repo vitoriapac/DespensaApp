@@ -1,6 +1,6 @@
 // Tela Relatórios, sincronização e backup.
 import { ui } from '../app/router';
-import { ic } from '../core/icons';
+import { ic, pcol } from '../core/icons';
 
 import { add, esc, money, norm, plural, today } from '../core/utils';
 import { IN_CLAUDE } from '../data/config';
@@ -10,7 +10,6 @@ import { VK, syncMsg, syncState } from '../data/sync';
 import { catOf, isLeg } from '../domain/ingredients';
 import { recipeCost } from '../domain/pantry';
 import { R, dayType, mealsOn, rname } from '../domain/stock';
-import { PROT } from '../ui/art';
 import { nutrition } from '../domain/nutrition';
 
 export function vReports(){const days=ui.rp==='all'?1e5:+ui.rp;const from=Date.now()-days*864e5;const fk=add(today(),-days);
@@ -31,7 +30,7 @@ export function vReports(){const days=ui.rp==='all'?1e5:+ui.rp;const from=Date.n
   <div class="figs"><div class="card"><small>Produzidas</small><div class="fig">${prod}</div></div><div class="card"><small>Consumidas</small><div class="fig">${cons}</div></div><div class="card"><small>Descartadas</small><div class="fig">${disc}</div><span class="small muted">${waste}% de desperdício</span></div><div class="card"><small>Custo por refeição</small><div class="fig" style="font-size:26px">${avg?money(avg):'–'}</div></div><div class="card"><small>Gasto em compras</small><div class="fig" style="font-size:26px">${spend?money(spend):'–'}</div></div><div class="card"><small>Próx. 30 dias cobertos</small><div class="fig">${c30}/${w30.length}</div></div></div>
   <div class="grid2" style="margin-top:16px"><div class="stack">
    <div class="card"><h2 style="margin-bottom:10px">Mais consumidas</h2>${top.map(([n,c])=>`<div style="margin:10px 0"><div class="row between small"><span>${esc(n)}</span><b>${c}</b></div><div class="bar"><i style="width:${c/mx*100}%"></i></div></div>`).join('')||'<p class="muted">Ainda sem consumo registrado.</p>'}</div>
-   <div class="card"><h2 style="margin-bottom:10px">Variedade de proteínas</h2>${pt.map(([n,c])=>`<div style="margin:10px 0"><div class="row between small"><span>${esc(n)}</span><b>${c}</b></div><div class="bar"><i style="width:${c/pmx*100}%;background:${(PROT[n]||PROT.Bovina)[0]}"></i></div></div>`).join('')||'<p class="muted">Sem dados no período.</p>'}
+   <div class="card"><h2 style="margin-bottom:10px">Variedade de proteínas</h2>${pt.map(([n,c])=>`<div style="margin:10px 0"><div class="row between small"><span>${esc(n)}</span><b>${c}</b></div><div class="bar"><i style="width:${c/pmx*100}%;background:${pcol(n)}"></i></div></div>`).join('')||'<p class="muted">Sem dados no período.</p>'}
     ${nutriAvg(eaten)}<p class="small" style="margin-top:10px">${veg.size} legumes e verduras diferentes · leguminosas em ${leg} de ${eaten.length} refeições · peixe ${fish}×</p></div></div>
   <div class="stack"><div class="card stack"><h2>Sugestões de variedade</h2>${tips.map(x=>`<div class="alert">${ic('spark')}<div>${x}</div></div>`).join('')||'<div class="alert ok">'+ic('check')+'<div>Boa variedade no período.</div></div>'}<p class="note">Indicadores estimados a partir das receitas cadastradas. São informativos e não substituem orientação de nutricionista.</p></div>
    ${syncCard()}

@@ -1,0 +1,53 @@
+/* Identidade visual: escala única de espaço, tipo e cantos + cor por proteína.
+   Todas as telas usam estes tokens; mudar aqui muda o app inteiro. */
+:root{
+  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;
+  --fs-xs:12px;--fs-sm:14px;--fs-md:16px;--fs-lg:19px;--fs-xl:24px;--fs-2xl:clamp(30px,5.4vw,42px);
+  --r-sm:10px;--r-md:14px;--r-lg:20px;--r-pill:999px;
+  --r:var(--r-lg);
+  --shadow:0 1px 2px rgb(30 50 40/.05),0 6px 18px rgb(30 50 40/.07);
+  --shadow-lift:0 2px 4px rgb(30 50 40/.06),0 14px 32px rgb(30 50 40/.12);
+}
+
+/* Tipografia */
+h1{font-size:var(--fs-2xl);font-weight:650;font-variation-settings:'opsz' 144;letter-spacing:-.025em}
+h2{font-size:var(--fs-xl);font-variation-settings:'opsz' 72;letter-spacing:-.018em}
+.head{margin:var(--sp-1) 0 var(--sp-5);gap:var(--sp-3)}
+.head h1{line-height:1.02}
+.head p{margin-top:var(--sp-1);font-size:var(--fs-md)}
+.small{font-size:var(--fs-sm)}
+.kicker,.kick,.eyebrow{font-size:var(--fs-xs);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.eyebrow{color:var(--terra);display:block;margin-bottom:var(--sp-1)}
+
+/* Números: sempre alinhados, nunca "pulam" ao mudar */
+.fig,.count,.stepper span,.tag,.rs b,.rc b,.wday b,.cell b,.nb,.nb2,.num{font-variant-numeric:tabular-nums lining-nums}
+.fig{font-size:clamp(32px,6.5vw,44px);letter-spacing:-.02em}
+.figs{gap:var(--sp-3)}
+.figs .card{padding:var(--sp-4)}
+
+/* Espaço e cantos */
+.card{border-radius:var(--r-lg);padding:var(--sp-4)}
+@media(min-width:900px){.card{padding:var(--sp-5)}.cards .card.rcard,.lots .card{padding:0}.lots .card.lot{padding:var(--sp-3)}}
+.stack{gap:var(--sp-4)}
+.cards{gap:var(--sp-4)}
+.btn{border-radius:var(--r-md)}
+.btn.sm{border-radius:var(--r-sm)}
+.chip,.tag{border-radius:var(--r-pill)}
+input,select,textarea{border-radius:var(--r-md)}
+.card:where(.rcard,.lot){transition:transform .18s ease,box-shadow .18s ease}
+@media(hover:hover){.card:where(.rcard,.lot):hover{transform:translateY(-2px);box-shadow:var(--shadow-lift)}}
+
+/* Cor por proteína (--pc vem do card) */
+.rcard>div:first-child,.lot>div:first-child{position:relative}
+.rcard>div:first-child::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--pc,transparent)}
+.lot>div:first-child::after{content:"";position:absolute;left:10px;right:10px;bottom:-2px;height:4px;border-radius:4px;background:var(--pc,transparent)}
+.rcard .ptag,.lot .ptag{background:color-mix(in srgb,var(--pc) 14%,var(--surface));color:color-mix(in srgb,var(--pc) 75%,var(--ink))}
+.pmeal{box-shadow:inset 4px 0 0 var(--pc);padding-left:var(--sp-3)!important;border-radius:var(--r-md)}
+.legend .pdot{border-radius:50%}
+.pbar{display:block;height:100%;border-radius:6px}
+.card.lot{padding:var(--sp-3);gap:var(--sp-2)}
+.lmeta{font-size:13px;color:var(--muted);line-height:1.35;margin-top:2px}
+.lmeta b{display:inline;color:var(--ink);font-weight:700}
+.lmeta .i{width:14px;height:14px;vertical-align:-2px}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lot .stepper{margin-top:auto}

@@ -1,17 +1,18 @@
 // Tela Congelador: lotes por validade ou por gaveta.
 import { ui } from '../app/router';
-import { ic } from '../core/icons';
+import { ic, pcol } from '../core/icons';
 
 import { diff, esc, fd, plural, today } from '../core/utils';
 import { s } from '../data/store';
-import { bestBadge, free, resv, rname, totPhys, totRes } from '../domain/stock';
+import { R, bestBadge, free, resv, rname, totPhys, totRes } from '../domain/stock';
 import { lotArt } from '../ui/art';
 import { emptyx } from '../ui/empty';
 
 export function vbar(l){const tot=Math.max(1,diff(l.made,l.best)),left=diff(today(),l.best);const r=Math.max(0,Math.min(1,left/tot));const col=r>.5?'var(--ok)':r>.25?'#d9a23a':'var(--terra)';
   return`<div class="vbar" title="Validade"><i style="width:${Math.max(4,r*100).toFixed(0)}%;background:${col}"></i></div>`}
-export function lotCard(l){const[c,txt]=bestBadge(l.best);return`<div class="card lot"><div style="position:relative">${lotArt(l)}<span class="badge ${c}">${ic('clock','')} ${txt}</span><button class="fav" style="color:var(--deep)" onclick="A.lotForm('${l.id}')" aria-label="Editar lote">${ic('edit')}</button></div>
-   <div><b>${esc(rname(l.rid,l.rname))}</b>${vbar(l)}<div class="small muted">${l.qty} de ${l.produced} · até ${esc(fd(l.best))}</div>${l.loc&&ui.fv!=='gaveta'?`<div class="small muted">${ic('pin')} ${esc(l.loc)}</div>`:''}<div class="small">${free(l.rid)} livres · ${resv(l.rid)} reservadas</div></div>
+export function lotCard(l){const[c,txt]=bestBadge(l.best);return`<div class="card lot" style="--pc:${pcol(R(l.rid)?.protein)}"><div style="position:relative">${lotArt(l)}<span class="badge ${c}">${ic('clock','')} ${txt}</span><button class="fav" style="color:var(--deep)" onclick="A.lotForm('${l.id}')" aria-label="Editar lote">${ic('edit')}</button></div>
+   <div><b>${esc(rname(l.rid,l.rname))}</b>${vbar(l)}<div class="lmeta"><span class="num">${l.qty} de ${l.produced}</span> · até ${esc(fd(l.best,{day:'numeric',month:'short'}))}</div>${l.loc&&ui.fv!=='gaveta'?`<div class="lmeta ell">${ic('pin')} ${esc(l.loc)}</div>`:''}<div class="lmeta"><b class="num">${free(l.rid)}</b> ${free(l.rid)===1?'livre':'livres'} · <b class="num">${resv(l.rid)}</b> ${resv(l.rid)===1?'reservada':'reservadas'}</div></div>
+
    <div class="stepper" style="display:flex;justify-content:space-between"><button onclick="A.lotDown('${l.id}')" aria-label="Dar baixa">${ic('minus')}</button><span>${l.qty}</span><button onclick="A.lotUp('${l.id}')" aria-label="Corrigir para mais">${ic('plus')}</button></div></div>`}
 export function vFreezer(){const t=today();const lots=s.lots.filter(l=>l.qty>0).sort((a,b)=>a.best.localeCompare(b.best));ui.fv=ui.fv||'validade';
   const f=ui.lf;const list=lots.filter(l=>f==='todos'||(f==='breve'&&diff(t,l.best)<=21)||(f==='livres'&&free(l.rid)>0)||(f==='reservadas'&&resv(l.rid)>0));

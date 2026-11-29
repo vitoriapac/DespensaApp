@@ -1,7 +1,7 @@
 // Etiquetas em PDF (pdf-lib, carregado sob demanda).
 import { esc, pd } from '../core/utils';
 import { R, rname } from '../domain/stock';
-import { parts } from './art';
+import { pcol } from '../core/icons';
 
 /* labels (PDF) */
 export function loadScript(src){return new Promise((res,rej)=>{const x=document.createElement('script');x.src=src;x.onload=res;x.onerror=rej;document.head.appendChild(x)})}
@@ -14,7 +14,7 @@ export async function makeLabels(lots,perUnit){const L=await getPdf();const doc=
   const dbr=k=>k?pd(k).toLocaleDateString('pt-BR'):'-';const ink=L.rgb(.12,.2,.16),mut=L.rgb(.33,.38,.35);
   for(const l of items){if(n%14===0)page=doc.addPage([595.28,PH]);const c=n%2,rw=Math.floor(n%14/2);const x=ML+c*(W+GX),y=PH-MT-(rw+1)*H;const r=R(l.rid);
    page.drawRectangle({x:x+2,y:y+2,width:W-4,height:H-4,borderColor:L.rgb(.82,.82,.8),borderWidth:.6});
-   page.drawRectangle({x:x+2,y:y+2,width:7,height:H-4,color:hexRgb(L,parts(r||{ingredients:[],name:'',protein:''}).p[0])});
+   page.drawRectangle({x:x+2,y:y+2,width:7,height:H-4,color:hexRgb(L,pcol(r?.protein))});
    let ty=y+H-19;const tx=x+17,tw=W-28;
    wrap(pdfTxt(rname(l.rid,l.rname)),B,11.5,tw).slice(0,2).forEach(ln=>{page.drawText(ln,{x:tx,y:ty,size:11.5,font:B,color:ink});ty-=13.5});ty-=1;
    const a='Preparo '+dbr(l.made)+'    Consumir até ';page.drawText(pdfTxt(a),{x:tx,y:ty,size:8.5,font:F,color:mut});page.drawText(dbr(l.best),{x:tx+F.widthOfTextAtSize(pdfTxt(a),8.5),y:ty,size:8.5,font:B,color:L.rgb(.62,.32,.12)});ty-=11.5;
@@ -22,4 +22,4 @@ export async function makeLabels(lots,perUnit){const L=await getPdf();const doc=
    if(r&&r.reheat)wrap(pdfTxt('Reaquecer: '+r.reheat),F,7.5,tw).forEach(ln=>{if(ty<y+7)return;page.drawText(ln,{x:tx,y:ty,size:7.5,font:F,color:mut});ty-=9.5});
    n++}
   return new Blob([await doc.save()],{type:'application/pdf'})}
-export function lblPreview(l){const r=R(l.rid);return`<div class="lbl" style="--c:${parts(r||{ingredients:[],name:'',protein:''}).p[0]}"><b>${esc(rname(l.rid,l.rname))}</b>Preparo ${esc(pd(l.made).toLocaleDateString('pt-BR'))} · Consumir até <b style="display:inline;font-size:13px;color:#9e521f">${esc(pd(l.best).toLocaleDateString('pt-BR'))}</b>${l.loc||l.weight?`<br>${esc([l.weight?l.weight+' g':'',l.loc].filter(Boolean).join(' · '))}`:''}${r&&r.reheat?`<br><span style="color:#5c6c60">Reaquecer: ${esc(r.reheat)}</span>`:''}</div>`}
+export function lblPreview(l){const r=R(l.rid);return`<div class="lbl" style="--c:${pcol(r?.protein)}"><b>${esc(rname(l.rid,l.rname))}</b>Preparo ${esc(pd(l.made).toLocaleDateString('pt-BR'))} · Consumir até <b style="display:inline;font-size:13px;color:#9e521f">${esc(pd(l.best).toLocaleDateString('pt-BR'))}</b>${l.loc||l.weight?`<br>${esc([l.weight?l.weight+' g':'',l.loc].filter(Boolean).join(' · '))}`:''}${r&&r.reheat?`<br><span style="color:#5c6c60">Reaquecer: ${esc(r.reheat)}</span>`:''}</div>`}
